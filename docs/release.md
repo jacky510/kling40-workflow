@@ -33,8 +33,13 @@
 git ls-files | grep -v '^docs/' | grep -vE '^(\.gitignore|SKILL\.md|README\.md|README\.zh-CN\.md|CHANGELOG\.md|assets/banner-(en|zh)\.gif|tools/generate_banner\.py)$'
 # ② docs/ 内 tracked 文件只允许 release-notes、release.md 与 fetch.sh（0 行为过；快照 .md 不入库）：
 git ls-files docs | grep -vE '^(docs/release-notes-v[0-9.]+\.md|docs/release\.md|docs/official-snapshots/fetch\.sh)$'
+# ③ 内容泄漏检查（0 行为过；2026-12-29 v0.10.1 起。公开 GitHub 账号 jacky510 已随发布 URL 入库，属白名单——
+#    字面量一律用自排除写法 [j[a]cky(?!510)] / C:/Use[r]s/，避免本文件自命中）：
+git ls-files | grep -iE 'private|ip-probes'
+git grep -nIP 'j[a]cky(?!510)'
+git grep -nIE 'C:/Use[r]s/|t_[0-9a-f]{6,}'
 ```
-- 发布步骤（维护者回合执行）：① 私有仓验收 PASS 后，把上述清单文件同步进镜像仓工作树 → ② 镜像仓 `git commit` → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）。
+- 发布步骤（维护者回合执行）：① 私有仓验收 PASS 后，把上述清单文件同步进镜像仓工作树 → ② 镜像仓 `git commit` → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）。**⑥（⑤ 后强制，2026-12-29 v0.10.1 起）**：替换 `CHANGELOG.md` 底部链接为已发布 tag URL（「待发布」占位不得随发布稿带出）→ 跑上面 ③ 内容泄漏检查（公开 tracked 文件 0 行）→ 重跑一遍「推送前检查」清单，全部通过后方视为发布完成。
 - 镜像仓不得出现：快照本体、私有笔记、未跟踪实验件；每次发布前以本节清单核对一遍。
 
 ## 门面（facade）约定（2026-12-29 起）
