@@ -25,8 +25,15 @@
 ## 公开仓镜像流程（2026-12-29 起，双仓分工）
 
 - **私有开发仓**（本仓，全 git 历史，origin→archive）= 唯一开发正本；**公开仓** `~/Projects/kling40-workflow-public`（干净单 commit 种子 + 逐版提交）= 发布镜像。
-- 同步文件清单：`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`docs/**`、`assets/banner-*.gif`、`tools/generate_banner.py`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。
-- **清单一致性自检**：同步清单必须覆盖全部门面产物（双语 README、banner GIF、banner 工具）；新增门面文件时须同批更新本清单，否则维护者回合照清单同步会回滚或遗漏门面（2026-12-29 t_d4a5d969 实证）。
+- 同步文件清单：`.gitignore`、`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`docs/**`、`assets/banner-*.gif`、`tools/generate_banner.py`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。`.gitignore` 承载快照/私有笔记排除规则，漏同步会让新增私有件在公开仓变为可跟踪（2026-12-29 t_0cbabd77 P2-02 实证）。
+- **清单一致性自检**：同步清单必须覆盖两仓全部 tracked 文件；可执行自检（在任一仓根执行，两段各 0 行输出为过；新增 tracked 文件时同批更新本清单与下述命令，否则维护者回合照清单同步会回滚或遗漏门面——2026-12-29 t_d4a5d969 / t_0cbabd77 实证）：
+
+```bash
+# ① docs/ 外的 tracked 文件应全部在正名清单内（0 行为过）：
+git ls-files | grep -v '^docs/' | grep -vE '^(\.gitignore|SKILL\.md|README\.md|README\.zh-CN\.md|CHANGELOG\.md|assets/banner-(en|zh)\.gif|tools/generate_banner\.py)$'
+# ② docs/ 内 tracked 文件只允许 release-notes、release.md 与 fetch.sh（0 行为过；快照 .md 不入库）：
+git ls-files docs | grep -vE '^(docs/release-notes-v[0-9.]+\.md|docs/release\.md|docs/official-snapshots/fetch\.sh)$'
+```
 - 发布步骤（维护者回合执行）：① 私有仓验收 PASS 后，把上述清单文件同步进镜像仓工作树 → ② 镜像仓 `git commit` → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）。
 - 镜像仓不得出现：快照本体、私有笔记、未跟踪实验件；每次发布前以本节清单核对一遍。
 
