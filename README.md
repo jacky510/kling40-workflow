@@ -1,18 +1,18 @@
 # kling40-workflow
 
-**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.10.1, draft quality.**
+**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.10.2, draft quality.**
 
 English | [简体中文](README.zh-CN.md)
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.10%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.10.1" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.10.2" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
 Turn any coding agent into a Kling 4.0 / 4.0 Flash video director: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates and every claim tagged by evidence level.
 
-**Scope note**: song-and-dance musicals are the one excluded genre — they need music generation and dance choreography, which this pipeline does not cover. Everything else (live-action drama, ads, product, scenes, solo vlog…) is in scope. Multi-character live-action identity anchoring remains the **flagship doctrine** — the hardest case the workflow was forged on — but it is no longer the repo's boundary.
+**Scope note**: song-and-dance musicals are the one excluded genre — the boundary is hard-defined: anything requiring **generated music** or **lip-synced singing** is out of scope (dance-free MVs and lip-sync singing included); dance choreography alone is not an exclusion reason (music is always post-produced). Everything else (live-action drama, ads, product, scenes, solo vlog…) is in scope. Multi-character live-action identity anchoring remains the **flagship doctrine** — the hardest case the workflow was forged on — but it is no longer the repo's boundary.
 
-[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/release-notes-v0.10.0.md) · [简体中文](README.zh-CN.md)
+[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/release-notes-v0.10.1.md) · [简体中文](README.zh-CN.md)
 
 ---
 
@@ -35,7 +35,7 @@ Multi-character identity anchoring exists **only** in `omni_ref_video` (image_1.
 
 1. **Reference images** — one frontal character sheet (定妆照) per character, bound per person in the prompt ("保持图片1相同的面容、发型与服装");
 2. **Per-beat anchors** — at every timestamped beat, name the speaker and re-anchor the reference;
-3. **(Optional, strongest) Elements** — register each character once via the Open-Platform API, bind by id. Layers are enabled by availability (CLI-only projects run on layers 1–2).
+3. **(Optional, strongest [UNVERIFIED — ranking not measured]) Elements** — register each character once via the Open-Platform API, bind by id. Layers are enabled by availability (CLI-only projects run on layers 1–2).
 
 ### Model routing
 
@@ -43,10 +43,10 @@ Multi-character identity anchoring exists **only** in `omni_ref_video` (image_1.
 |---|---|
 | Multi-character anchoring, explicit aspect ratio, 720p+ in one pass, post-hoc character repair (video edit) | **4.0** |
 | Same but ≤20s, 720p-only, cheaper probing/filter-bisecting | **4.0 Flash** |
-| Simple solo scenes (short vlog / simple camera moves; ≤30s, no continuous camera route) | **this repo's simplified path** |
+| Simple solo scenes (short vlog / simple camera moves; each **shot** ≤30s, no continuous camera route — multi-shot hard-cut chaining supports any total length) | **this repo's simplified path** |
 | Single character, complex long-take choreography (45s single take), cheap 480p draft→upscale pipeline | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
 
-Full decision table with evidence tags: [SKILL.md §0](SKILL.md). Solo routing is unified across this table, the sister-repo rule of thumb, and SKILL §0: simple solo scenes (≤30s, no continuous camera route) can run on this repo's simplified path; anything longer or needing a continuous camera route belongs to kling45-workflow.
+Full decision table with evidence tags: [SKILL.md §0](SKILL.md). Solo routing is unified across this table, the sister-repo rule of thumb, and SKILL §0: simple solo scenes (each shot ≤30s, no continuous camera route) can run on this repo's simplified path — multi-shot hard-cut chaining supports any total length; single shots >30s or needing a continuous camera route belong to kling45-workflow.
 
 ## Quick start
 
@@ -70,4 +70,4 @@ Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** �
 
 ## Status: v0.10 draft
 
-§0/§1 (model facts, billing) are [DOC]/[MEAS]-backed and safe to use; within §5, the official seven-section skeleton is safe to use, while our added sections and §5.1 carry their own tags ([FIELD on 4.5]/[EXT]). The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested] (SKILL §4 genre-adaptation table). **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script with hard parameters, budget cap 1,490 credits including one rerun per step and the two gate probes (3s ref-price + 3s imageCount-2)). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.
+§0/§1 (model facts, billing) are primarily [DOC]/[MEAS]-backed and safe to use, with the few inferences annotated in place (§1's copyright-filter economics is [FIELD on 4.5] and NOT covered by this safe label); within §5, the official seven-section skeleton is safe to use, while our added sections and §5.1 carry their own tags ([FIELD on 4.5]/[EXT]). The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested] (SKILL §4 genre-adaptation table). **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script with hard parameters, budget cap 1,490 credits including one rerun per step and the gate probes (3s imageCount-2 primary; a 3s imageCount-1 probe runs only as fallback if the charge differs from 60)). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.

@@ -5,6 +5,7 @@
 #   ① norm() 规范化步骤写死（与 SKILL §9 双列口径一致）：去 UTF-8 BOM / CRLF→LF / 去文件头 HTML 注释块与首部空行；
 #   ② 每次运行在本目录写 manifest.tsv（本地，不入库）：file / URL / UTC 时间 / HTTP 状态 / ETag 或 Last-Modified / 字节数 / 原始 sha256 / 规范化 sha256；
 #   ③ SKILL §9 快照完整性清单为「原始抓取哈希 + 规范化哈希」双列，规范化列 = 本脚本 norm() 输出的 sha256。
+#   ④ 哈希不一致处置（v0.10.2 写死）：按 SKILL §9 快照索引「用途」列找出依赖该快照的 [DOC] 结论逐条复核——官方文档更新属漂移非损坏；不得仅按哈希差异静默重抓覆盖。
 # v0.9.4 注：新增 kling-4-0-voice-customization.md → 共 13 份。
 # v0.9.2 注：3 份不能按原样复现本地——part1 不可重抓（URL 与 full 相同）、multi-elements 须按 PART A+B 拼接、
 #   manual 已于 v0.9.3 尾以 curl 全量重抓（82883 B / 1169 行 LF）；elements 为人工整理版。见各条注释。
