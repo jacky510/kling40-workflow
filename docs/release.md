@@ -25,7 +25,8 @@
 ## 公开仓镜像流程（2026-12-29 起，双仓分工）
 
 - **私有开发仓**（本仓，全 git 历史，origin→archive）= 唯一开发正本；**公开仓** `~/Projects/kling40-workflow-public`（干净单 commit 种子 + 逐版提交）= 发布镜像。
-- 同步文件清单：`SKILL.md`、`README.md`、`CHANGELOG.md`、`docs/**`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。
+- 同步文件清单：`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`docs/**`、`assets/banner-*.gif`、`tools/generate_banner.py`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。
+- **清单一致性自检**：同步清单必须覆盖全部门面产物（双语 README、banner GIF、banner 工具）；新增门面文件时须同批更新本清单，否则维护者回合照清单同步会回滚或遗漏门面（2026-12-29 t_d4a5d969 实证）。
 - 发布步骤（维护者回合执行）：① 私有仓验收 PASS 后，把上述清单文件同步进镜像仓工作树 → ② 镜像仓 `git commit` → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）。
 - 镜像仓不得出现：快照本体、私有笔记、未跟踪实验件；每次发布前以本节清单核对一遍。
 

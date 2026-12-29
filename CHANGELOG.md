@@ -12,7 +12,7 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 - **API 路径补细节 + 降级为参考（P0-4）**：节头注明「API 路径仅供参考；v1.0 验收只覆盖 CLI + 参考图路径」；补端点官方真实路径（`api-beijing.klingai.com/omni-video/kling-4.0`，快照 omni-api L234，外部评审误判已复核保留）、轮询 `GET /tasks?task_ids=`、鉴权 Bearer、参考图托管（url/base64，L126；file_upload 或自备）、计费口径（Open-Platform 积分账户，与 CLI 灵感值不同池）、voice contents 与说话人绑定写法（element/voice 的 id 结构，L95-96）。
 - **版权结算挪 Step 6b（P1-1）**：紧跟每次生成执行输出扫描，Path A/B 修复任务同样过扫描；原 Step 9 槽位保留防重编号（版本规则见 release.md）。
 - **Step 8 Path A CLI 槽位写明（P1-2）**：`--video=video_1..5` 按 CLI 实时声明；CLI 槽位与 API 语义 base_video/feature_video 的对应关系标 [UNVERIFIED]。
-- **30s 漂移探针成本 ~290→~300 灵感值（P1-3）**：release-notes v0.9.3 同步。
+- **30s 漂移探针成本口径两代对齐（P1-3 → F-1）**：P1-3 曾把单条 ~290 校准为 ~300；F-1 复核发现 v1.0 门内该步以 `--imageCount 2` 一次产出两条 = 60 输出秒 × 10 灵感值/s ≈ 600，故 release-notes v0.9.3「未验证欠账」条目改记双条 ≈600，三项合计 30（3s 探针）+ 100（10s 主跑）+ 600 = **730 灵感值**，与 SKILL.md §4 停止规则上限一致。
 - **口径统一（P1-4）**：§2 Camera doctrine 标 [FIELD on 4.5]、「宽景漂移不明显」补 4.0 未验证标注；§8 第 2 条补模型归属（on 4.5）；§0「architectural, not hope-based」改为「architecturally supported（待接线正确的实跑确认）」；§2 三层锚定改「按可用性启用（CLI-only 项目第 3 层不可用）」；「two-layer quality doctrine」与 Step 7 统一为三层口径。
 - **证据计数统一 ×11（P1-5）**：release-notes v0.9.1/v0.9.3 的 10 改 11。
 - **CHANGELOG 发布表述统一（P1-6）**：0.9.1–0.9.3 已随 v0.9.3 发布，历史条目的发布状态表述统一（已发布条目不再标注待发布）。
