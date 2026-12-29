@@ -135,7 +135,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 3. **Art bible & references**: one frontal定妆照 per character — **正面必配，侧面可选升级（2 张/人；5 人即满 10 张参考图上限）**（frontal-only carried identity fine [FIELD on 4.5; UNVERIFIED on 4.0]; the side-view upgrade is [EXT] community practice, §5.1 rule 1）; write the per-character identity binding block; seating/spatial map (who faces whom across the table — enables side-profile two-shots; 按 §4 类型适配表——单人/空镜/产品等类型免或改产品位图); world-constant block (room, lighting, palette).
 4. **Storyboard**: timestamped beats in the official seven-section format (see §5); each beat = one primary action + one identity anchor + camera start/settle. **CLI 路径的分段边界 = 硬切**：分镜阶段就把每个切点定在分段边界上（CLI omni_ref_video 无首/尾帧槽位，段间无法抽帧接力——见 Step 12；尾帧抽帧接力仅适用 API 路径）。Tools: `storyboard_svg.py` (reused from kling45-workflow).
 5. **Inputs & frames**: reference images uploaded via CLI auto-upload; first frame optional (omit it in Omni-Ref mode unless you need a pinned opening composition — omitting avoids aspect-ratio inheritance accidents [FIELD on 4.5: a 1:1 first-frame board silently forced 640×640 output; the source is the first frame, not the per-character reference images]); tail frame: recommend pinning an end-state anchor for the 30s single-take case (drift-reduction benefit [UNVERIFIED]). **Tail-frame wiring [MEAS 12-29 + DOC omni-api]**: CLI omni_ref_video has NO first/tail-frame slot — multi-character + tail frame can only go through the API omni endpoint (contents: last_frame + all refer_image; image-type ordering first_frame first / last_frame last [DOC omni-api L136]); mixing semantics [UNVERIFIED — probe before relying]. **Gate B: user reviews refs/frames.**
-6. **Generation** — **price probe first** (this is where §1's iron rule executes): shortest task (3s) on the exact model/resolution/ref-count, read `creditsConsumed`, compute the full budget, then submit. Explicit `--resolution 720p --duration N --aspect_ratio <交付规格>`——按交付规格显式传画幅（竖屏 9:16/信息流均合法，never rely on defaults); prompt = official seven-section format + per-character identity locks + per-beat anchors + voice table（按 §4 类型适配表——Flash 无 voice 面，整段降级为提示词音色描述，见 F3）+ guard line; declare shot structure honestly (multi-shot with hard cuts: the `prefer_multi_shots` parameter exists and defaults to true [MEAS — 仅参数存在与默认值]; that hard cuts come out fine in practice is [UNVERIFIED] until the v1.0 gate runs).
+6. **Generation** — **price probe first** (this is where §1's iron rule executes): shortest task (3s) on the exact model/resolution/ref-count, read `creditsConsumed`, compute the full budget, then submit. Explicit `--resolution 720p --duration N --aspect_ratio <按交付规格>`——按交付规格显式传画幅（竖屏 9:16/信息流均合法，never rely on defaults); prompt = official seven-section format + per-character identity locks + per-beat anchors + voice table（按 §4 类型适配表——Flash 无 voice 面，整段降级为提示词音色描述，见 F3）+ guard line; declare shot structure honestly (multi-shot with hard cuts: the `prefer_multi_shots` parameter exists and defaults to true [MEAS — 仅参数存在与默认值]; that hard cuts come out fine in practice is [UNVERIFIED] until the v1.0 gate runs).
 6b. **Copyright settlement — 紧跟每次生成**: 每条成片落地即跑输出端版权检查（§3）——PASS → 进 QC；SENSITIVE 拒 → file feedback、记录损失，并在**重跑原样（全额计费）/ 按 §3 改写 / 弱化 IP 标记**三者中**与用户**共同决策，绝不单独拍板。**Path A / Path B 修复任务同样过输出扫描**——修复片是新输出，会重新触发抽签。
 7. **QC — this step IS Gate D**: three layers — deterministic (duration/resolution via ffprobe), AI-vision sampled frames (1fps grid), **and a mandatory human full-watch** (sampled grids missed in-motion drift [FIELD on 4.5]). Aspect check is part of deterministic QC [FIELD: square-output accident].
 8. **Drift repair via video editing** (Path A duration: the omni edit docs state **no explicit length cap** — "4.0 全时长可修" is **[UNVERIFIED]**, probe before relying; Flash only 3–20s [DOC manual §5.1] — see F4): for a delivered-but-drifted clip, two documented paths:
@@ -155,7 +155,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 
     kling omni_ref_video --model kling-video-v4_0 \
       --prompt "<七段式提示词：人物用 图片1..图片N 绑定身份>" \
-      --duration 10 --resolution 720p --aspect_ratio <按交付规格> --hdr none \
+      --duration 10 --resolution 720p --aspect_ratio "<按交付规格>" --hdr none \
       --imageCount 1 --prefer_multi_shots true --enable_audio true --keepOriginalSound false \
       --image ./vp.png --image ./dev1.png --image ./dev2.png --image ./qa.png --image ./hr.png
     # 槽位（CLI 实时声明 2026-12-29）：--image 按序填 image_1..image_10；--video=video_1..5；--audio=audio_1..3。
@@ -167,7 +167,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
     kling omni_ref_video --model kling-video-v4_0 \
       --prompt "<七段式提示词：参考图用 图片1..图片N 绑定身份，Elements 主体在 prompt 内以 <<<id>>> 绑定>" \
       --elements '[{"id":"…","bindName":"…","type":"image"}]' \
-      --duration 10 --resolution 720p --aspect_ratio <按交付规格> --hdr none \
+      --duration 10 --resolution 720p --aspect_ratio "<按交付规格>" --hdr none \
       --imageCount 1 --prefer_multi_shots true --enable_audio true --keepOriginalSound false \
       --image ./vp.png --image ./dev1.png --image ./dev2.png --image ./qa.png --image ./hr.png
 
