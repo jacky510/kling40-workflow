@@ -29,6 +29,24 @@
 - **verifybot 验收卡固定追加一条判据：全仓清单对照**（不限于卡面改动范围）——验收时执行 `git ls-files` 与姊妹仓清单并排输出，缺失标准件逐项列出核对。
 - **首次对照结论（v0.11.0 时点）**：kling45 的 `templates/`、`tools/`（QC/拼装等多工具）、`examples/`、`tests/`、`fonts/` 在本仓缺失，策略 = **待 vendoring**（实测前从 kling45 搬入最小实测集，另立小卡，本仓 §7 已如实声明「尚不存在」）；`AGENTS.md`/`CLAUDE.md` 本版定稿并**已落盘**（2026-12-29 维护者回合按 worker 附卡定稿落盘，内容零改动；同步清单与自检 ① 均含其正名）；`LICENSE` 本仓缺失（README 徽章标 MIT）→ **待补**（维护者拍板后补文件）；kling45 的 `ROADMAP*` 与 `docs/pipeline*`/`docs/pitfalls*` 专题页为姊妹仓特有结构，非标准件缺口，暂不设策略。
 - **v0.12.0 对照结论（2026-12-29）**：上条「待 vendoring / 待补」标准件已全部落库——`tools/` 五件（每文件 provenance 头注明来源 commit）、`templates/` 六件、`fonts/`（含 README）、`tests/smoke_test.py`、`LICENSE`、`ROADMAP.md`/`ROADMAP.zh-CN.md`（新建）；`examples/` 仍**有意省略**（待实测产出物策展）；`docs/official-snapshots/*.md` 仍不入库（`fetch.sh` 重抓，策略不变）。
+- **穷举式对照清单（2026-12-29 起，取代按类点名写法）**：差集 = `git -C <姊妹仓路径> ls-files` 减本仓 `git ls-files`，逐项落位如下。复跑命令（两仓清单并排求差，0 输出项必须都能在下面对到策略行）：
+
+  ```bash
+  comm -23 <(git -C ../kling45-workflow ls-files | sort) <(git ls-files | sort)
+  ```
+
+  实测差集共 **25 项**（2026-12-29，kling45-workflow @ `25e3086`），逐项策略：
+  - `assets/generate_banner.py` → 本仓落位 `tools/generate_banner.py`（已 vendored 并适配本仓，路径不同，非缺失）；
+  - `docs/history/interaction-design.md` → 姊妹仓特有结构（交互设计史），非标准件缺口，暂不设策略；
+  - `docs/history/interaction-flow-v7.html` → 姊妹仓特有结构（交互流程稿），非标准件缺口，暂不设策略；
+  - `docs/pipeline.md`、`docs/pipeline.zh-CN.md` → 姊妹仓专题页，非标准件缺口，暂不设策略；
+  - `docs/pitfalls.md`、`docs/pitfalls.zh-CN.md` → 姊妹仓专题页，非标准件缺口，暂不设策略；
+  - `docs/style-library-draft.md` → 姊妹仓特有结构（风格库草稿），非标准件缺口，暂不设策略；
+  - `docs/release-notes-v1.1.8.md`、`docs/release-notes-v1.1.9.md`、`docs/release-notes-v1.2.0.md` → 姊妹仓自身版本序列；本仓有自己的 `docs/release-notes-v0.9.x–v0.12.x.md` 序列，非缺口；
+  - `examples/cat10/assemble-r2.json`、`examples/cat10/cat10-r2-final.mp4`、`examples/cat10/qc-r2.json`、`examples/cat10/script.md`、`examples/cat10/storyboard.json`（5 件）→ `examples/` 整目录**有意省略**（v0.12.0 结论：待本仓实测产出物策展后再定）；
+  - `examples/zhzhen45/README.md`、`examples/zhzhen45/canon-1.jpg`、`examples/zhzhen45/canon-2.jpg`、`examples/zhzhen45/first-frame.jpg`、`examples/zhzhen45/gen-prompt-45s-r1.txt`、`examples/zhzhen45/gen-prompt-45s-r2.txt`、`examples/zhzhen45/qc-freezes.json`、`examples/zhzhen45/style-test-inkwash.jpg`、`examples/zhzhen45/tail-frame.jpg`（9 件）→ 同上，`examples/` 有意省略。
+
+  计数核对：1（banner）+ 2（history）+ 2（pipeline）+ 2（pitfalls）+ 1（style-library）+ 3（notes）+ 14（examples）= **25**。**维护纪律**：姊妹仓新增/删除 tracked 文件时，必须同批更新本清单与项数，不得静默缺失——首次对照结论（v0.11.0）按类点名 `ROADMAP*`/`pipeline*`/`pitfalls*` 而漏列 `docs/history/`×2 与 `docs/style-library-draft.md`，即此教训（`ROADMAP*` 已于 v0.12.0 落库，不再出现在差集）。
 
 > **私有备份备忘**：`docs/private-notes-ip-probes.md`（版权探针实测，不入库）为单点风险——需维护者**私有备份**（实际备份操作与路径由维护者自持，不在公开仓写路径）。
 
@@ -48,8 +66,15 @@ git ls-files docs | grep -vE '^(docs/release-notes-v[0-9.]+\.md|docs/release\.md
 git ls-files | grep -iE 'private|ip-probes'
 git grep -nIPi 'j[a]cky(?!510)' || git grep -niE 'j[a]cky' | grep -vi 'j[a]cky510'
 git grep -nIiE 'c:/use[r]s/|t_[0-9a-f]{6,}'
+# ④ 裸名/昵称族 + 邮箱/内网主机名残留（0 行为过；2026-12-29 增补：② 只挡 j[a]cky 一种拼写变体，换昵称/
+#    邮箱/内网主机名形态即漏过——v0.12.1 验收窗口实测：release-notes 曾含裸名句，②③ 全 0 命中）。
+#    本条换族兜底；字面量一律自排除写法避免本文件自命中；-P 不可用时按 ② 的回退写法拆分逐族跑。
+#    主机名走 $COMPUTERNAME 动态取值——本机真名不落库即被扫到（空值时跳过该行）：
+git grep -nIPi 'j[a]cky(?!510)|j[a]ckie|j[a]ke|j[a]cks|j[a]ky|use[r]s[/\\]j[a]c|[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}'
+[ -n "$COMPUTERNAME" ] && git grep -nIiF "$COMPUTERNAME"
 ```
-- 发布步骤（维护者回合执行；**顺序写死（v0.11.0）：全部前置检查 PASS → commit → push → tag → release；发布后仅允许复验确认，不得以复验替代前置拦截**）：① 私有仓验收 PASS 后，先跑完**全部前置检查**——红线 3 凭据抽查、泄漏 grep（下方 ③）、清单一致性自检（下方 ①②）、「结构完整性对照」（见下节）与门面检查（banner `?v=` 与版本真源一致）——全部通过才进入下一步 → ② 把清单文件同步进镜像仓工作树，镜像仓 `git commit`——**commit 前 `CHANGELOG.md` 底部链接即写好发布 URL（URL 可预知：`https://github.com/jacky510/kling40-workflow/releases/tag/v<版本>`；「待发布」占位废除——2026-12-29 v0.10.2 根修，CHANGELOG [0.10.1] 曾四次「待发布」即此缺陷）** → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）→ ⑥ **仅复验**：重跑泄漏 grep + 重跑一遍「推送前检查」清单确认（全部通过方视为发布完成）；复验发现红 → 按返修卡闭环，不在发布步骤内原地改，更不得借复验步骤回头补前置检查。（旧步骤 ⑥「发布后替换链接」废止——链接改动随下一版 commit 自然带入，不再发布后回改已发布稿。）
+- **自检坐标纪律（2026-12-29 起，写死）**：上述全部自检（泄漏 ①②③④ 与清单一致性 ①②）**一律对当前 HEAD / 工作区态执行，不得拿历史 commit 坐标跑**——验收/发布若拿旧坐标跑自检，会漏掉验收之后新提交件的泄漏（实证：v0.12.1 验收窗口内，release-notes 的裸名泄漏正是在 v0.12.0 验收坐标**之后**由并行卡引入——旧坐标上扫 0 行、工作区态扫出 1 行）。若因故只能在旧坐标上跑，须在发布记录中标注该坐标，并在发布前补跑一次最新 HEAD。
+- 发布步骤（维护者回合执行；**顺序写死（v0.11.0）：全部前置检查 PASS → commit → push → tag → release；发布后仅允许复验确认，不得以复验替代前置拦截**）：① 私有仓验收 PASS 后，先跑完**全部前置检查**——红线 3 凭据抽查、泄漏 grep（下方 ①②③④，四条全过才进下一步）、清单一致性自检（下方 ①②）、「结构完整性对照」（见下节）与门面检查（banner `?v=` 与版本真源一致）——全部通过才进入下一步 → ② 把清单文件同步进镜像仓工作树，镜像仓 `git commit`——**commit 前 `CHANGELOG.md` 底部链接即写好发布 URL（URL 可预知：`https://github.com/jacky510/kling40-workflow/releases/tag/v<版本>`；「待发布」占位废除——2026-12-29 v0.10.2 根修，CHANGELOG [0.10.1] 曾四次「待发布」即此缺陷）** → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）→ ⑥ **仅复验**：重跑泄漏 grep + 重跑一遍「推送前检查」清单确认（全部通过方视为发布完成）；复验发现红 → 按返修卡闭环，不在发布步骤内原地改，更不得借复验步骤回头补前置检查。（旧步骤 ⑥「发布后替换链接」废止——链接改动随下一版 commit 自然带入，不再发布后回改已发布稿。）
 - 镜像仓不得出现：快照本体、私有笔记、未跟踪实验件；每次发布前以本节清单核对一遍。
 
 ## 门面（facade）约定（2026-12-29 起）

@@ -2,9 +2,13 @@
 # kling40-workflow — 官方文档快照重抓脚本（v0.11.0）
 # 快照自 v0.9.1 起不入库（版权考量，2026-12-29 拍板）：本地保留，本脚本重抓官方原文。
 # v0.11.0 落盘安全口径（写死）：
-#   ① 下载一律到 mktemp 临时目录；curl -fSL（失败即报错、跟随重定向）+ -w 解析最终状态码；
+#   ① 下载一律到 mktemp 临时目录；curl -fSL（失败即报错、跟随重定向）+ -w 解析最终状态码
+#      （manifest 的 http_status/ETag/Last-Modified 一律取**最终响应**那一跳，重定向中间跳不入账）；
 #      任一下载失败 → 整体即停：不写 manifest、不产正式文件、临时目录清理后退出（exit 1）；
 #   ② 禁止 curl -o 直写正式文件——正式文件只经 mv 原子替换，且仅在 --apply 显式参数下执行；
+#      且 --apply 只替换 9 份抓取原样件；elements-api（人工整理版）/ multi-elements（PART A+B
+#      拼接件）/ llms-index（本地形态件）三份**派生/整理件一律不覆盖**（keep_local()）——重抓结果
+#      仅入 manifest.tsv 与差异报告并提示人工处置，保护人工整理成果不被抓取件冲掉（SKILL §9 同口径）。
 #   ③ 默认模式 = 下载到临时目录 → 双哈希（原始 + 规范化）→ 与 SKILL §9 清单比对输出差异报告 →
 #      **停止等人工确认**；确认无误后以 --apply 重跑（重新下载到临时目录再原子替换）；
 #   ④ 清单 13 份 = **12 份可重抓 + 1 份仅本地历史留存（part1，不可重抓）**；结束按实际生成数与清单
@@ -19,7 +23,7 @@
 # v0.9.4 注：新增 kling-4-0-voice-customization.md → 13 份 = 12 份可重抓 + 1 份仅本地历史留存（part1）。
 # v0.9.2 注：3 份不能按原样复现本地——part1 不可重抓（URL 与 full 相同）、multi-elements 须按 PART A+B 拼接、
 #   manual 已于 v0.9.3 尾以 curl 全量重抓（82883 B / 1169 行 LF）；elements 为人工整理版。见各条注释。
-# 行尾注（v0.9.3）：重抓件一律 LF；本地 llms-index 为 CRLF（仅与重抓件差行尾，规范化后逐字节等价）。
+# 行尾注（v0.9.3 记述，不承诺现行形态）：重抓件一律 LF；本地 llms-index 的行尾/字节形态随抓取史与覆盖策略而定（登记那版 49816 B 曾为 CRLF），规范化（去 BOM + CRLF→LF + 去头注释块）后与线上核对。
 # 用法（任意目录可执行——脚本开头 cd 自身所在目录，无需先 cd docs/official-snapshots）：
 #   bash docs/official-snapshots/fetch.sh            # 默认：下载到临时目录 + 差异报告，不动原件
 #   bash docs/official-snapshots/fetch.sh --apply    # 差异报告确认后：原子替换原件
@@ -79,6 +83,17 @@ is_expected_diff() {
   esac
 }
 
+# --apply 覆盖策略（v0.11.0 返修 P2-1 写死）：以下本地件为派生/整理/本地形态件，--apply 一律**不覆盖**——
+# 重抓结果仅入 manifest.tsv 与差异报告，是否采用由人工比对后处置；被覆盖=人工整理成果丢失（已实际发生过）。
+keep_local() {
+  case "$1" in
+    kling-4-0-elements-api.md)        return 0 ;;  # 本地为人工整理版（非抓取原样）
+    kling-multi-elements-edit-api.md) return 0 ;;  # 本地为 PART A+B 拼接件（含 base64 图片实数据）
+    llms-index.md)                    return 0 ;;  # 本地形态件（行尾/字节随抓取史而定，规范化后与线上核对）
+    *) return 1 ;;
+  esac
+}
+
 # 内容体检（v0.11.0 写死）：klingai 对不存在的文档路径返回 HTTP 200 + SPA HTML 兜底页（实测 BOGUS 路径 200/77594 B HTML），
 # curl -f 拦不住——下载件必须以 markdown/纯文本开头，检出 HTML 兜底页按失败处理
 reject_html_fallback() {
@@ -102,9 +117,11 @@ fetch_new() {
     echo "      curl exit=$rc  final http_code=${code:-N/A}  —— 已中止：不落盘、不写 manifest" | tee -a "$REPORT"
     exit 1
   fi
-  st=$(awk 'NR==1{print $2}' "$hdrc")
-  etag=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ee][Tt][Aa][Gg]:[[:space:]]*//p' | head -n 1)
-  lm=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ll]ast-[Mm]odified:[[:space:]]*//p' | head -n 1)
+  # -D 落盘的是全部跳的响应头（含重定向中间跳，按顺序追加）——状态码用 -w 的最终码，
+  # ETag/Last-Modified 取 header 末块（= 最终响应那一跳），重定向中间跳不入账（v0.11.0 返修 P2-2）
+  st="$code"
+  etag=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ee][Tt][Aa][Gg]:[[:space:]]*//p' | tail -n 1)
+  lm=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ll]ast-[Mm]odified:[[:space:]]*//p' | tail -n 1)
   em=${etag:-${lm:--}}
   rm -f "$hdrc"
   reject_html_fallback "$name" "$url" "$st"
@@ -149,9 +166,9 @@ fetch_new_record_only() {   # 只下载校验记录，不落正式清单行（�
     echo "      curl exit=$rc  final http_code=${code:-N/A}  —— PART 段失败即停：不拼接、不落盘" | tee -a "$REPORT"
     exit 1
   fi
-  st=$(awk 'NR==1{print $2}' "$hdrc")
-  etag=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ee][Tt][Aa][Gg]:[[:space:]]*//p' | head -n 1)
-  lm=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ll]ast-[Mm]odified:[[:space:]]*//p' | head -n 1)
+  st="$code"   # 同 fetch_new：-w 最终码；ETag/Last-Modified 取 header 末块（最终响应那一跳，P2-2）
+  etag=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ee][Tt][Aa][Gg]:[[:space:]]*//p' | tail -n 1)
+  lm=$(tr -d '\r' < "$hdrc" | sed -n 's/^[Ll]ast-[Mm]odified:[[:space:]]*//p' | tail -n 1)
   rm -f "$hdrc"
   reject_html_fallback "$name" "$url" "$st"
   raw=$(sha256sum "$tmp" | cut -d' ' -f1)
@@ -173,7 +190,7 @@ fetch_new_record_only "kling-multi-elements-edit-api.md#PART_B(overview)" "$PB_U
   cat "$WORK/kling-multi-elements-edit-api.md#PART_B(overview)"
 } > "$WORK/kling-multi-elements-edit-api.md"
 rm -f "$WORK/kling-multi-elements-edit-api.md#PART_A(create)" "$WORK/kling-multi-elements-edit-api.md#PART_B(overview)"
-# 组合件清单行：来源标 PART A+B 各自 URL（规范化哈希预期不一致——本地图片处为 [IMAGE] 占位）
+# 组合件清单行：来源标 PART A+B 各自 URL（本地为 PART A+B 拼接件、图片处为 base64 实数据（data:image 行，非 [IMAGE] 占位），与登记原始哈希的差异来自拼接口径）
 _mname="kling-multi-elements-edit-api.md"
 _raw=$(sha256sum "$WORK/$_mname" | cut -d' ' -f1)
 _nh=$(norm < "$WORK/$_mname" | sha256sum | cut -d' ' -f1)
@@ -208,16 +225,21 @@ if [ ! -f kling-4-0-prompt-guide-part1.md ]; then
 fi
 
 if [ "$APPLY" = 1 ]; then
-  n=0
+  n=0; k=0
   for f in kling-4-0-manual.md kling-4-0-prompt-guide-full.md kling-4-0-omni-api.md \
            kling-4-0-flash-omni-api.md kling-4-0-elements-api.md \
            kling-4-5-preview-text-to-video.md kling-4-5-preview-image-to-video.md \
            kling-4-5-preview-draft-to-video.md kling-pricing-video.md \
            kling-4-0-voice-customization.md kling-multi-elements-edit-api.md llms-index.md; do
-    mv -f "$WORK/$f" "$f"
-    n=$(( n + 1 ))
+    if keep_local "$f"; then
+      echo "keep  $f  —— 本地为派生/整理/形态件，--apply 不覆盖，请人工比对处置（重抓件字节/哈希见 manifest.tsv）"
+      k=$(( k + 1 ))
+    else
+      mv -f "$WORK/$f" "$f"
+      n=$(( n + 1 ))
+    fi
   done
-  echo "done — 12 份可重抓件已原子替换（mv）；另 1 份（part1）仅本地历史留存、未动；manifest.tsv 已写入本目录。"
+  echo "done — $n 份抓取原样件已原子替换（mv）；$k 份派生/整理/形态件按覆盖策略保留本地版（keep，未动）；另 1 份（part1）仅本地历史留存、未动；manifest.tsv 已写入本目录。"
 else
   echo "stop — 差异报告已输出，等待人工确认。确认无误后加 --apply 重跑（将重新下载到临时目录并原子替换原件）；未加 --apply 前原件未动。"
 fi
