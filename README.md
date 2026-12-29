@@ -1,12 +1,12 @@
 # kling40-workflow
 
-**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.11.0, draft quality.**
+**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.12.0, draft quality.**
 
 English | [简体中文](README.zh-CN.md)
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.11%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.12%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.11.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.12.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
 Turn any coding agent into a Kling 4.0 / 4.0 Flash video director: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates and every claim tagged by evidence level.
 
@@ -63,13 +63,17 @@ Full decision table with evidence tags: [SKILL.md §0](SKILL.md). Solo routing i
 - `README.zh-CN.md` — this page in Chinese
 - `CHANGELOG.md`, `docs/release-notes-*.md` — history per version
 - `docs/release.md` — release discipline (no unattended push/tag/release)
-- `tools/generate_banner.py` — README banner generator (adapted from [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ fb57c79 / v1.2.1 `assets/generate_banner.py`; pure Pillow; version auto-read from SKILL.md frontmatter)
+- `tools/` — production tools **vendored from [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ 25e3086 / v1.2.1** (storyboard SVG / three-layer QC / title overlay / final assembly / API-path segment chaining; each file's header carries its provenance + adaptation notes) plus `tools/generate_banner.py` (README banner generator, adapted from kling45-workflow @ fb57c79; pure Pillow; version auto-read from SKILL.md frontmatter)
+- `templates/` — prop timeline / dialogue-action order / world bible (EN + zh; world bible extended with non-character-subject anchoring per SKILL §4)
+- `fonts/` — OFL fonts for Chinese rendering (MaShanZheng / LXGW WenKai, see `fonts/README.md`)
+- `tests/smoke_test.py` — zero-network, zero-credit smoke suite (`python tests/smoke_test.py`)
+- `LICENSE` — MIT · `ROADMAP.md` / `ROADMAP.zh-CN.md` — roadmap
 - `docs/official-snapshots/fetch.sh` — re-fetch script: 12 refetchable official doc snapshots + 1 local-only historical file (snapshots themselves are local-only; temp-dir download + diff report, `--apply` to replace)
 
 ## Sister repo
 
-Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** — the 11+1-stage / 4-gate methodology, templates, and QC tools this repo inherits; the 4.5 Preview long-take single-character pipeline. Rule of thumb (unified with the routing table above and SKILL §0): complex solo long takes (4.5 Preview) → kling45-workflow; simple solo scenes and 4.0 general production (multi-character anchoring as the flagship case) → this repo.
+Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** — the 11+1-stage / 4-gate methodology, templates, and QC tools this repo inherits (vendored in-repo since v0.12.0, source @ 25e3086); the 4.5 Preview long-take single-character pipeline. Rule of thumb (unified with the routing table above and SKILL §0): complex solo long takes (4.5 Preview) → kling45-workflow; simple solo scenes and 4.0 general production (multi-character anchoring as the flagship case) → this repo.
 
-## Status: v0.11 draft
+## Status: v0.12 draft
 
 §0/§1 (model facts, billing) are primarily [DOC]/[MEAS]-backed and safe to use, with the few inferences annotated in place (§1's copyright-filter economics is [FIELD on 4.5] and NOT covered by this safe label); within §5, the official seven-section skeleton is safe to use, while our added sections and §5.1 carry their own tags ([FIELD on 4.5]/[EXT]). The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested] (SKILL §4 genre-adaptation table). **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script with hard parameters, budget cap 1,490 credits including one rerun per step and both gate probes — 3s × imageCount-2 and 3s × imageCount-1, both run and jointly interpreted; at most 6 paid submissions in total). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.

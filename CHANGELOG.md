@@ -4,6 +4,21 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 
 > **历史冻结声明（2026-12-29 v0.10.2 起；v0.11.0 统一表述）**：已发布条目与 release notes **原文不可改，只允许追加带日期的 errata**——历史条目中的数值为当时口径，现行值以 `SKILL.md` 为准（与 `docs/release.md`「版本节奏」节同一表述）。
 
+## [0.12.0] — 2026-12-29
+
+### Added — 仓自包含化：工具/模板/字体/测试 vendoring + ROADMAP；0 灵感值，未实测未生成
+
+- **工具五件 vendoring**（`tools/`，来源 kling45-workflow @ 25e3086 / v1.2.1，每文件头注明来源仓 + 来源 commit + 适配说明）：`storyboard_svg.py`（Step 4 分镜 SVG）、`video_qc.py`（Step 7 QC 三层）、`title_overlay.py` / `assemble_final.py`（Step 11 后期字幕/拼装；字体环境变量 K45W_FONT_DIRS → KLING40_FONT_DIRS）、`segment_chain.py`（Step 12 接力——**按 §4 Step 12 现行口径改写而非照抄**：CLI omni_ref_video 无首尾帧槽位、尾帧接力仅 API 路径、分段边界硬切；docstring 与下段开工确认清单重写为 kling40 纪律——身份参考不自动携带、每段重绑 image_1..N）。§7 计划的 video_qc 画幅 assert 扩展未随本版实现（v1.0 gate 前置项）。
+- **模板六件 vendoring**（`templates/` EN+zh：道具时间线 / 台词动作表 / 世界观圣经）：文件头注明来源；世界圣经按 §4 类型适配表新增「非人物主体（产品/场景/非人角色）锚定字段」一节——40 相对 45 的定位扩展模板化。
+- **字体两件 + fonts/README**：`LXGWWenKai-Medium.ttf`、`MaShanZheng-Regular.ttf`（SIL OFL 1.1）。
+- **tests/smoke_test.py 适配**：上游 39 腿逐腿核对全部保留（未发现 45 学说特有断言，删除腿 = 0）；改动 = 临时目录前缀 / 字体环境变量随适配 + 新增 vendoring 自证 3 腿；本地全 PASS（42 腿 rc=0，同环境上游基线 39 腿先跑全 PASS）。
+- **LICENSE**：MIT 全文（frontmatter 已声明 MIT，补正式文件）。
+- **ROADMAP.md + ROADMAP.zh-CN.md**：新建本仓路线图（已达成 / 当前 / 下一步）。
+- **SKILL.md 引用同步**：Step 2/4/7/11/12 与 §6/§7 的「reused/inherited from kling45-workflow」改为「本仓 tools/ / templates/（vendored from kling45-workflow @ 25e3086）」；§7 移除「先 clone 姊妹仓」依赖声明。
+- 版本 +0.1（仓结构变更）；banner 双份随版重生成；双语 README 徽章与 `?v=` 同步 v0.12.0。
+
+[0.12.0]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.12.0
+
 ## [0.11.0] — 2026-12-29
 
 ### Changed — 第八轮外审返修（fetch.sh 落盘安全 / 定位贯穿 §5 模板参数化 / 发布顺序 / 探针双确认降级）+ 代理工作须知；0 灵感值，未实测未生成

@@ -1,12 +1,12 @@
 # kling40-workflow
 
-**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.11.0，draft 质量状态。**
+**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.12.0，draft 质量状态。**
 
 [English](README.md) | 简体中文
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.11%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.12%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.11.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.12.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
 把任意编码 agent 变成 Kling 4.0 / 4.0 Flash 视频导演：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。
 
@@ -69,10 +69,14 @@
 - `README.md` — 本页英文版
 - `CHANGELOG.md`、`docs/release-notes-*.md` — 逐版本历史
 - `docs/release.md` — 发布纪律（含门面约定：双语 README / 徽章粒度 / camo `?v=` 规则）
-- `tools/generate_banner.py` — README banner 生成器（改编自 [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ fb57c79 / v1.2.1 的 `assets/generate_banner.py`；纯 Pillow；版本自动取 SKILL.md frontmatter）
+- `tools/` — 生产工具，**自 [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ 25e3086 / v1.2.1 vendored 入仓**（分镜 SVG / QC 三层 / 后期字幕 / 拼装 / API 路径分段接力；每文件头注明来源与适配说明），另有 `tools/generate_banner.py`（README banner 生成器，改编自 kling45-workflow @ fb57c79；纯 Pillow；版本自动取 SKILL.md frontmatter）
+- `templates/` — 道具时间线 / 台词动作表 / 世界观圣经（EN+zh；世界圣经按 SKILL §4 扩展了非人物主体锚定字段）
+- `fonts/` — 中文渲染 OFL 字体（马善政 / 霞鹜文楷，见 `fonts/README.md`）
+- `tests/smoke_test.py` — 零网络零积分冒烟套件（`python tests/smoke_test.py`）
+- `LICENSE` — MIT · `ROADMAP.md` / `ROADMAP.zh-CN.md` — 路线图
 - `docs/official-snapshots/fetch.sh` — 重抓脚本：12 份可重抓官方文档快照 + 1 份仅本地历史留存（快照本体仅本地保留；临时目录下载 + 差异报告，`--apply` 才替换）
 
 ## 姊妹仓关系
 
-- 上游：**[kling45-workflow](https://github.com/jacky510/kling45-workflow)**——本仓继承其方法论（11+1 阶段 / 4 质量门管线）、模板（§6）与 QC 工具；该仓是 4.5 Preview 长镜头单角色管线。
+- 上游：**[kling45-workflow](https://github.com/jacky510/kling45-workflow)**——本仓继承其方法论（11+1 阶段 / 4 质量门管线）、模板（§6）与 QC 工具（自 v0.12.0 起 vendored 入本仓，来源 @ 25e3086）；该仓是 4.5 Preview 长镜头单角色管线。
 - 经验法则（与上方选型表、SKILL §0 三处统一）：单人复杂长镜（4.5 Preview）→ kling45-workflow；单人简单场景与 4.0 通用视频制作（多人身份锚定为旗舰场景）→ 本仓。

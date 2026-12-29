@@ -27,19 +27,20 @@
 - **每次发布前**（发布步骤 ① 前置检查之一）执行全仓 tracked 文件清单比对：`git ls-files` 输出与姊妹仓 `kling45-workflow` 清单并排比对；缺失的标准件（AGENTS.md / CLAUDE.md / LICENSE / README / CHANGELOG / templates / tools / tests 等）逐项列出，并逐项注明「**有意省略（原因）**」或「**待补**」。
 - **有意省略项也必须出现在对照结果里并注明策略，不得静默缺失**（例：`docs/official-snapshots/*.md` 快照不入库——本地保留 + `fetch.sh` 重抓）。
 - **verifybot 验收卡固定追加一条判据：全仓清单对照**（不限于卡面改动范围）——验收时执行 `git ls-files` 与姊妹仓清单并排输出，缺失标准件逐项列出核对。
-- 首次对照结论（v0.11.0 时点）：kling45 的 `templates/`、`tools/`（QC/拼装等多工具）、`examples/`、`tests/`、`fonts/` 在本仓缺失，策略 = **待 vendoring**（实测前从 kling45 搬入最小实测集，另立小卡，本仓 §7 已如实声明「尚不存在」）；`AGENTS.md`/`CLAUDE.md` 本版定稿并**已落盘**（2026-12-29 维护者回合按 worker 附卡定稿落盘，内容零改动；同步清单与自检 ① 均含其正名）；`LICENSE` 本仓缺失（README 徽章标 MIT）→ **待补**（维护者拍板后补文件）；kling45 的 `ROADMAP*` 与 `docs/pipeline*`/`docs/pitfalls*` 专题页为姊妹仓特有结构，非标准件缺口，暂不设策略。
+- **首次对照结论（v0.11.0 时点）**：kling45 的 `templates/`、`tools/`（QC/拼装等多工具）、`examples/`、`tests/`、`fonts/` 在本仓缺失，策略 = **待 vendoring**（实测前从 kling45 搬入最小实测集，另立小卡，本仓 §7 已如实声明「尚不存在」）；`AGENTS.md`/`CLAUDE.md` 本版定稿并**已落盘**（2026-12-29 维护者回合按 worker 附卡定稿落盘，内容零改动；同步清单与自检 ① 均含其正名）；`LICENSE` 本仓缺失（README 徽章标 MIT）→ **待补**（维护者拍板后补文件）；kling45 的 `ROADMAP*` 与 `docs/pipeline*`/`docs/pitfalls*` 专题页为姊妹仓特有结构，非标准件缺口，暂不设策略。
+- **v0.12.0 对照结论（2026-12-29）**：上条「待 vendoring / 待补」标准件已全部落库——`tools/` 五件（每文件 provenance 头注明来源 commit）、`templates/` 六件、`fonts/`（含 README）、`tests/smoke_test.py`、`LICENSE`、`ROADMAP.md`/`ROADMAP.zh-CN.md`（新建）；`examples/` 仍**有意省略**（待实测产出物策展）；`docs/official-snapshots/*.md` 仍不入库（`fetch.sh` 重抓，策略不变）。
 
 > **私有备份备忘**：`docs/private-notes-ip-probes.md`（版权探针实测，不入库）为单点风险——需维护者**私有备份**（实际备份操作与路径由维护者自持，不在公开仓写路径）。
 
 ## 公开仓镜像流程（2026-12-29 起，双仓分工）
 
 - **私有开发仓**（本仓，全 git 历史，origin→archive）= 唯一开发正本；**公开镜像仓**（干净单 commit 种子 + 逐版提交；本机路径由维护者自持，不入库）= 发布镜像。
-- 同步文件清单：`.gitignore`、`AGENTS.md`、`CLAUDE.md`、`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`docs/**`、`assets/banner-*.gif`、`tools/generate_banner.py`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。`.gitignore` 承载快照/私有笔记排除规则，漏同步会让新增私有件在公开仓变为可跟踪（2026-12-29 实证）。
+- **同步文件清单**：`.gitignore`、`AGENTS.md`、`CLAUDE.md`、`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`LICENSE`、`ROADMAP.md`、`ROADMAP.zh-CN.md`、`docs/**`、`assets/banner-*.gif`、`tools/`（generate_banner.py + 五件 vendored 工具）、`templates/**`、`fonts/**`、`tests/**`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。
 - **清单一致性自检**：同步清单必须覆盖两仓全部 tracked 文件；可执行自检（在任一仓根执行，两段各 0 行输出为过；新增 tracked 文件时同批更新本清单与下述命令，否则维护者回合照清单同步会回滚或遗漏门面——2026-12-29 实证）：
 
 ```bash
 # ① docs/ 外的 tracked 文件应全部在正名清单内（0 行为过）：
-git ls-files | grep -v '^docs/' | grep -vE '^(\.gitignore|AGENTS\.md|CLAUDE\.md|SKILL\.md|README\.md|README\.zh-CN\.md|CHANGELOG\.md|assets/banner-(en|zh)\.gif|tools/generate_banner\.py)$'
+git ls-files | grep -v '^docs/' | grep -vE '^(\.gitignore|AGENTS\.md|CLAUDE\.md|SKILL\.md|README\.md|README\.zh-CN\.md|CHANGELOG\.md|LICENSE|ROADMAP\.md|ROADMAP\.zh-CN\.md|assets/banner-(en|zh)\.gif|tools/|fonts/|templates/|tests/)'
 # ② docs/ 内 tracked 文件只允许 release-notes、release.md 与 fetch.sh（0 行为过；快照 .md 不入库）：
 git ls-files docs | grep -vE '^(docs/release-notes-v[0-9.]+\.md|docs/release\.md|docs/official-snapshots/fetch\.sh)$'
 # ③ 内容泄漏检查（0 行为过；2026-12-29 v0.10.1 起，v0.10.2 起大小写不敏感 + 无 -P 回退。公开 GitHub 账号 jacky510 已随发布 URL 入库，属白名单——
