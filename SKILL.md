@@ -1,7 +1,7 @@
 ---
 name: kling40-workflow
 description: "General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals. Forged on the hardest case: multi-character live-action identity anchoring (the flagship doctrine / hardest-case template, not a repo boundary). Built on official docs (fetched 2026-12-28/29), CLI-measured parameters, and one field-test cycle. Draft — field validation in progress."
-version: 0.10.3
+version: 0.11.0
 license: MIT
 compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent
 ---
@@ -11,7 +11,7 @@ compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any sk
 A general-purpose production workflow for **video production on Kling 4.0 / Kling 4.0 Flash** — all genres except song-and-dance musicals (live-action drama / ads / product / scenes / solo vlog…). Forged on the hardest case: **photoreal, multi-character dialogue films**, with per-character identity anchoring (the drift killer), explicit aspect-ratio control, native multi-voice dialogue, and a three-layer quality doctrine (deterministic + AI-vision sampled frames + mandatory human full-watch, see §4 Step 7). Companion to `kling45-workflow` (same author; 4.5 Preview long-take pipeline). This draft must pass field validation before v1.0.
 
 > **Evidence levels used throughout** — every claim is tagged:
-> **[DOC]** official documentation (klingai.com/document-api, fetched 2026-12-28/29); **[MEAS]** measured via `kling who_am_i` / CLI probe (CLI 0.5.10, region klingai.com, membership credits); **[FIELD]** our own generation runs (2026-12-28, 5-character meeting-room comedy, full-length attempts on 4.5 + price probes on 4.0); **[UNVERIFIED]** plausible but not yet tested — must be probed before relying on it.
+> **[DOC]** official documentation (klingai.com/document-api, fetched 2026-12-28/29); **[MEAS]** measured via `kling who_am_i` / CLI probe (CLI 0.5.10, region klingai.com, membership credits); **[FIELD]** our own generation runs (2026-12-28, 5-character meeting-room comedy, full-length attempts on 4.5 + price probes on 4.0); **[UNVERIFIED]** plausible but not yet tested — must be probed before relying on it. **[EXT]** third-party community / external practitioner experience — not official documentation and not our own field runs (source convergence noted where applicable; re-validate before relying). **[HYPOTHESIS]** mechanistic reconstruction consistent with community evidence — not officially documented, not directly measured; treat as a working model and re-validate before relying.
 
 > **Status**: §0/§1 (model facts, billing) are primarily [DOC]/[MEAS]-backed, with the few inferences annotated in place — read each claim's own tag (§1's copyright-filter economics is [FIELD on 4.5] and NOT covered by this safe label). Within §5, the official seven-section skeleton is safe to use; our added sections (DIALOGUE / GUARD LINE / IDENTITY RE-ANCHORS) and §5.1 carry their own tags ([FIELD on 4.5] / [EXT]) and inherit those levels. **Doctrine tiers**: multi-character live-action identity anchoring is the ONLY doctrine with (pending) field validation ([FIELD on 4.5]; the 4.0 v1.0 gate below is still to be run); every other genre runs the same process skeleton marked **[UNVERIFIED — 流程骨架适用，doctrine 未实测]** (see the §4 genre-adaptation table). The anti-drift staging and copyright sections in §2/§3/§4 are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses, re-validate on your own project and on 4.0 before relying on them. **Update 2026-12-29**: the 29s/720p 4.0 demo completed (290 灵感值). Its result is folded back as §2 Rule 0 — the run was submitted through the wrong command (`image_to_video`), so it validates the wiring doctrine, NOT the identity-anchoring pipeline. v1.0 still requires one correctly-wired `omni_ref_video` multi-character field run.
 
@@ -45,13 +45,13 @@ A general-purpose production workflow for **video production on Kling 4.0 / Klin
 |---|---|---|
 | 时长 >20s（单条或拼装段） | **4.0** | Flash duration 3–20（endpoint doc）；4.0 3–30 |
 | 输出 1080p / 4K / HDR（大屏/终版） | **4.0** | Flash settings.resolution 仅 720p |
-| 多角色固定音色 / 音色克隆 / 主体绑定音色 | **4.0** | manual §5.1：Flash 音色克隆、主体绑定音色均不支持；Flash API 无音色管理端点组、omni contents 无 voice 类型 |
+| 固定音色（含单人配音/音色克隆）/ 主体绑定音色 | **4.0** | manual §5.1：Flash 无音色管理——音色克隆、主体绑定音色均不支持，Flash API 无音色管理端点组、omni contents 无 voice 类型；**单人配音要固定音色同样落 4.0**（v0.11.0 路由收口） |
 | 首尾帧锚定 / 中间关键帧（≤10 张） | **4.0** | manual §5.1：Flash 首尾帧、多关键帧不支持 |
 | 漂移片段 >20s 的事后视频编辑修复 | **4.0** | Flash 编辑仅 3–20s |
 | ≤20s 探针 / 版权过滤二分 / 低成本试错 | **Flash**（省钱档） | API 价 ¥0.6/s vs ¥1.0/s [DOC] |
 | 单人/双人短剧情、文生或图生直出 | Flash 可承载 [UNVERIFIED — 接口支持≠效果实测] | omni 端点同构，element 锚定完整 [UNVERIFIED — 接口支持≠效果实测] |
 
-一句话路由：**凡是「正式片三要素」——超 20 秒、超 720p、多人固定音色——中占任何一条，落 4.0；全不占，Flash 省钱。** 身份锚定（refer_image + element）两档都完整 [UNVERIFIED — 接口支持≠效果实测]，不构成选档理由。
+一句话路由：**凡是「正式片三要素」——超 20 秒、超 720p、固定音色（含单人配音）——中占任何一条，落 4.0；全不占，Flash 省钱。** 身份锚定（refer_image + element）两档都完整 [UNVERIFIED — 接口支持≠效果实测]，不构成选档理由。
 
 ## 1. Billing (official price list [DOC] 2026-12-28/29 + CLI credit measurement [MEAS])
 
@@ -122,11 +122,14 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 | 类型 | 跳过哪些步 | 关闭哪些规则（①保留且有用 ②空转可留 ③必须关） | 补什么 |
 |---|---|---|---|
 | 多人真人剧情（旗舰样板） | 无（全流程） | ① 全部保留；② —；③ — | 每人正面定妆照（可选侧面升级至 2 张/人）；座次图；身份绑定块；逐拍重锚 [FIELD on 4.5，4.0 待 v1.0 门] |
-| 单人真人（vlog/口播/单人剧情）[UNVERIFIED] | Step 2 多人对位表简化为自我动作节拍；Step 3 座次图免、多人定妆照清单免（单人仍需 1 张正面定妆照——见「补什么」） | ① **保留**：主体锁（单人= EXACTLY 1 SUBJECT——单人生成同样会复制出第二个自己，「Never two X」跨模型通用 [EXT+多人实测外推，单人场景未单独实测]）、逐镜身份重锚句（单人照样对抗漂移，同上标注）；② **空转可留**：座次图/锁左右位、禁混脸禁互换句（单人无第二个可混对象，留着只是 token 开销）；③ **必须关**：无 | 1 张正面定妆照（单人仍需必配——锚定对象只有自己，漂移照样发生；侧面可选升级同 §5.1 rule 1） |
-| 产品/广告 [UNVERIFIED] | 身份层第 3 层（Elements）按可用性跳；**身份层 1–2 层保留并锚定产品**（logo 变形/包装走样/瓶身比例失真 = 与人脸漂移同机制），每拍重锚对象换成产品；Step 3 定妆照→产品多角度参考照 | ① **保留**：人数锁（出现模特/手部时照用）、写实锁（产品实拍感通常保留）、逐拍产品重锚（同上）；② **空转可留**：座次图/锁左右位、禁混脸句（无多人）；③ **必须关**：GUARD no-text（产品/广告需要品牌/包装文字——按 §5 优先级规则改为场景内声明式放开）；§3 第三方 IP 禁令对**自有商标**不适用（广告展示自有商标合法且必要）——但平台自动扫描不知商标归属，**可能误拦 [UNVERIFIED] → 先 3s 探针**；生成品牌字/logo 易变形 → 优先后期叠加 | 品牌素材使用权确认；**产品锚定**参考照（多角度，替代定妆照）；**代言人叠加**——广告有固定出镜者 → 叠加单人行/多人行身份层；包装文字规范（字体/内容/构图声明进 LOCATION MAP）；背景音乐一律后期 |
-| 空镜/场景 [UNVERIFIED] | Step 2/3 角色相关全免；身份层第 1–2 层保留用于**场景锚定**（环境参考图绑定；跨段场景连续性同依赖参考图锚定，与产品行同理）；第 3 层按可用性 | ① **保留**：主体锁（无人场景显式声明 NO SUBJECTS，防「冒出路人/未声明主体」）；写实锁按美学声明；② **空转可留**：座次图/禁混脸句；③ **必须关**：无 | 环境细节参考图；背景音乐一律后期 |
-| 风格化动画 [UNVERIFIED] | —（全流程保留） | ① **保留**：人数锁、逐镜重锚（参考图锁特征的机制不限于写实 [EXT+多人实测外推]）；② **空转可留**：座次图/禁混脸句；③ **必须关**：**写实锁**（photoreal; no cartoon/CG 反转为按类型声明——动画/风格化类型显式声明目标风格）；GUARD no-text 照 §5 默认（字幕/标题仍后期） | 风格锚定参考图（复用参考图锚定机制 [UNVERIFIED]）；背景音乐一律后期 |
-| 非人角色（宠物/吉祥物/机器人）[UNVERIFIED] | 同单人/多人逻辑——定妆照→主体多角度参考照；Step 2 对位表按主体节拍 | ① **保留**：主体锁（人数锁按**主体计数**——EXACTLY <N> SUBJECTS，N 含非人主体）、逐镜重锚（身份层沿用，参考图锁特征的机制同上 [EXT+多人实测外推]）；② **空转可留**：座次图/禁混脸句；③ **必须关**：无（写实锁按美学声明） | 主体多角度参考照；背景音乐一律后期 |
+| 单人真人（vlog/口播/单人剧情）[UNVERIFIED] | Step 2 多人对位表简化为自我动作节拍；Step 3 座次图免、多人定妆照清单免（单人仍需 1 张正面定妆照——见「补什么」） | ① **保留**：主体锁（单人= EXACTLY 1 SUBJECT——单人生成同样会复制出第二个自己，「Never two X」跨模型通用 [EXT+多人实测外推，单人场景未单独实测]）、逐镜身份重锚句（单人照样对抗漂移，同上标注）；② 座次图/锁左右位、禁混脸禁互换句**整组不适用**（主体数 <2，按下方主体数量触发规则——单人无第二个可混对象）；③ **必须关**：无 | 1 张正面定妆照（单人仍需必配——锚定对象只有自己，漂移照样发生；侧面可选升级同 §5.1 rule 1） |
+| 产品/广告 [UNVERIFIED] | 身份层第 3 层（Elements）按可用性跳；**身份层 1–2 层保留并锚定产品**（logo 变形/包装走样/瓶身比例失真 = 与人脸漂移同机制），每拍重锚对象换成产品；Step 3 定妆照→产品多角度参考照 | ① **保留**：人数锁（出现模特/手部时照用）、写实锁（产品实拍感通常保留）、逐拍产品重锚（同上）；② 座次图/锁左右位、禁混脸句**仅 ≥2 主体启用**（模特+手等；纯产品单主体不适用——见下方主体数量触发规则）；③ **必须关**：GUARD no-text（产品/广告需要品牌/包装文字——按 §5 优先级规则改为场景内声明式放开）；§3 第三方 IP 禁令对**自有商标**不适用（广告展示自有商标合法且必要）——但平台自动扫描不知商标归属，**可能误拦 [UNVERIFIED] → 先 3s 探针**；生成品牌字/logo 易变形 → 优先后期叠加 | 品牌素材使用权确认；**产品锚定**参考照（多角度，替代定妆照）；**代言人叠加**——广告有固定出镜者 → 叠加单人行/多人行身份层；包装文字规范（字体/内容/构图声明进 LOCATION MAP）；背景音乐一律后期 |
+| 空镜/场景 [UNVERIFIED] | Step 2/3 角色相关全免；身份层第 1–2 层保留用于**场景锚定**（环境参考图绑定；跨段场景连续性同依赖参考图锚定，与产品行同理）；第 3 层按可用性 | ① **保留**：主体锁（无人场景显式声明 NO SUBJECTS，防「冒出路人/未声明主体」）；写实锁按美学声明；② 座次图/禁混脸句**不适用**（无人场景主体数 <2——见下方主体数量触发规则）；③ **必须关**：无 | 环境细节参考图；背景音乐一律后期 |
+| 风格化动画 [UNVERIFIED] | —（全流程保留） | ① **保留**：人数锁、逐镜重锚（参考图锁特征的机制不限于写实 [EXT+多人实测外推]）；② 座次图/禁混脸句**仅 ≥2 主体启用**（见下方主体数量触发规则）；③ **必须关**：**写实锁**（photoreal; no cartoon/CG 反转为按类型声明——动画/风格化类型显式声明目标风格）；GUARD no-text 照 §5 默认（字幕/标题仍后期） | 风格锚定参考图（复用参考图锚定机制 [UNVERIFIED]）；背景音乐一律后期 |
+| 非人角色（宠物/吉祥物/机器人）[UNVERIFIED] | 同单人/多人逻辑——定妆照→主体多角度参考照；Step 2 对位表按主体节拍 | ① **保留**：主体锁（人数锁按**主体计数**——EXACTLY <N> SUBJECTS，N 含非人主体）、逐镜重锚（身份层沿用，参考图锁特征的机制同上 [EXT+多人实测外推]）；② 座次图/禁混脸句**仅 ≥2 主体启用**（主体计数含非人主体——见下方主体数量触发规则）；③ **必须关**：无（写实锁按美学声明） | 主体多角度参考照；背景音乐一律后期 |
+
+> **座次图/防特征混合触发规则（写死，v0.11.0）**：座次图/锁左右位与禁混脸禁互换句按**主体数量**触发——**≥2 主体启用**（含非人主体计数），单主体场景（单人/纯产品/空镜）不适用；不按类型一刀切。各行的「仅 ≥2 主体启用/不适用」标注均按此口径读。
+> **空镜 NO SUBJECTS 消解（写死，v0.11.0）**：NO SUBJECTS 只声明「无任何人物/动物主体」，**不等于「无锚定」**——空镜的锚定对象 = 场景参考图（属身份层第 1–2 层，见空镜行），逐拍锚定句套 §5 场景型模板。
 
 > **背景音乐一律后期**：本管线不做音乐生成。**歌舞剧边界（写死）**：凡需**生成音乐**、或需**唱歌对口型**的内容不在范围内——无舞蹈的 MV、对口型唱歌均含在内（排除）；舞蹈编排本身若无音乐生成/对口型需求，不构成排除理由（配乐一律后期）。**§3 版权学说只约束第三方 IP**——自有商标展示合法且必要。
 
@@ -143,7 +146,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
    - **Path B — dedicated multimodal editing endpoint** `POST /v1/videos/multi-elements` [DOC multi-elements API, fetched 2026-12-29; pricing row 多模态视频编辑 = 3积分/5s@720p · 5积分/5s@1080p, billed per 5s of output]: genuinely cheaper than fresh 720p (−40%), but constrained — 5s/10s output only (input video must be 2–5s or 7–10s), `edit_mode` addition/swap/removal with **image_list caps split by operation [DOC multi-elements 快照 image_list 限制段原文——锚点短句「增加视频元素时 1–2 张；编辑视频元素时仅 1 张」，不依赖行号]：增加视频元素时 1–2 张；编辑（swap/removal）视频元素时仅 1 张**, prompt ≤2500 chars in `<<<video_1>>>`/`<<<image_1>>>` syntax, requires init-selection + selection-marking round-trips. Viability for a 5-character identity repair [UNVERIFIED — the edit-mode 1-image cap means a full multi-character repair needs multiple sequential tasks; probe before relying].
    **Designated repair for "identity drifted but motion/blocking is good"** — the exact failure of our first 4.5 demo. **A repaired segment must re-pass Gate D in full (deterministic checks + sampled frames + human full-watch of the repaired clip) before it enters assembly.** [DOC capability; FIELD result pending — validate on first use.]
 9. *(槽位保留防重编号——内容已挪 Step 6b，见 `docs/release.md` 版本规则：重编号步骤 → 次版本号 +0.1)* Copyright settlement 现于每次生成后立即执行（Step 6b），Path A/B 修复输出同样覆盖。
-10. **Sound**: native dialogue first (lip-sync included); voice_ids via Open-Platform API for fixed per-character voices [DOC] (CLI-only projects: voice description text + accept native rendering; TTS re-record per disliked line via MiniMax as fallback). Audio drift three tiers: ≤0.5s pass / 0.5–1.2s soft-fix (tempo ≤1.30× [FIELD on 4.5] → tail freeze → shorten line) / >1.2s back to storyboard.
+10. **Sound**: native dialogue first (lip-sync included); voice_ids via Open-Platform API for fixed per-character voices [DOC] (CLI-only projects: voice description text + accept native rendering; TTS re-record per disliked line via MiniMax as fallback). Audio drift three tiers: ≤0.5s pass / 0.5–1.2s soft-fix (tempo ≤1.30× [FIELD on 4.5] → tail freeze → shorten line) / >1.2s back to storyboard. **无对白分支（v0.11.0，按 §4 类型适配表）**：空镜/产品片等无台词内容跳过 voice table（不启用对白/音色面），改在 prompt 内做**环境声声明**（ambient sound：环境底 + 分段音效 + 无音乐声明，参照 §5 官方扩展段 AUDIO）；音画三档仅适用于含对白内容。
 11. **Post**: titles/subtitles overlaid in post (`title_overlay.py`, `assemble_final.py` reused from kling45-workflow); 4.0 can also render proper on-screen text [DOC case 8] — prefer post overlay for control, reserve in-generation text for diegetic signs (see the GUARD LINE "no text" priority note in §5). **配乐与音乐授权确认落本步**——背景音乐一律后期（§4 类型适配表），后期落配乐时同步确认音乐素材授权。
 12. **Assembly**: chain segments ≤30s (4.0 limit). **CLI 路径：分段边界 = 硬切**——CLI omni_ref_video 无尾帧槽位（无可抽的尾帧）也无首帧槽位（无可钉的接力首帧），段间连续性靠分镜设计（Step 4 已把切点定在分段边界），不靠抽帧接力；每段重新绑定 image_1..N。**尾帧抽帧接力仅适用 API 路径**：API 侧 first_frame = 上一段末帧 + ALL refer_image 重新附上（identity references never carry over by themselves）。Concat 前归一化几何（1px mismatch breaks concat）；Flash chaining [UNVERIFIED]. Walking image_to_video for a continuation drops every identity reference (Rule 0). Final QC; **Gate C: final review**.
 
@@ -222,11 +225,26 @@ Ordering & mixing rules [DOC L133-136, L181-185]: 多张 middle_frame/refer_imag
 
 **评审**：用户本人 + 1 名未参与制作者**独立打分，取低者**为准。
 
-**检查项（每条样本全过）**：① 人数零重复（声明阵容 = 画面人数，无未声明的额外人物）；② 无定格肖像开头；③ 台词-说话人-口型三者对应——**口型偏差阈值 ≤0.5s，且仅指定说话人动嘴**（对齐 Step 10 音画三档）；④ ffprobe 断言分辨率与画幅（720p / 16:9）；⑤ 参数生效效果核：任务详情回显参数与提交参数逐项一致（回显不可得时按替代判定：ffprobe 时长/分辨率/画幅）+ **输出条数 = imageCount**（10s 步 imageCount 1 → 1 条；30s 步 imageCount 2 → 2 条），每条样本全过——不再以「提交成功且无参数告警」为满足；⑥ 30s 步加验：成片确为一镜到底（无内部硬切——ffprobe 查不出画面内切镜，改用 `ffmpeg -vf "select='gt(scene,0.3)',showinfo"` 场景检测 + **人工完整看一遍**确认）。
+**检查项（每条样本全过）**：① 人数零重复（声明阵容 = 画面人数，无未声明的额外人物）；② 无定格肖像开头；③ 台词-说话人-口型三者对应——**口型偏差阈值 ≤0.5s，且仅指定说话人动嘴**（对齐 Step 10 音画三档）；④ ffprobe 断言分辨率与画幅（720p / 16:9）；⑤ 参数生效效果核：任务详情回显参数与提交参数逐项一致（回显不可得时按替代判定：ffprobe 时长/分辨率/画幅）+ **输出条数 = imageCount**（10s 步 imageCount 1 → 1 条；30s 步 imageCount 2 → 2 条），每条样本全过——不再以「提交成功且无参数告警」为满足；⑥ 30s 步加验：成片确为一镜到底——ffprobe 查不出画面内切镜，改用 `ffmpeg -vf "select='gt(scene,0.3)',showinfo"` 场景检测 + **人工完整看一遍**。**场景检测仲裁规则（写死，v0.11.0）**：`scene>0.3` 命中 ≠ 自动失败 → 人工复核确认是否真硬切；人工确认该命中为切镜**且切点不在分段边界** → FAIL（30s 步为单镜、无分段边界，确认切镜即 FAIL）；人工确认非切镜（转场/闪光/快速运动误报）→ 记录归因后 PASS。
+
+**验收参数矩阵（v0.11.0：参数 → 服务端回显 → 可观察效果 → 无回显结论）**：
+
+| 参数 | 服务端回显 | 可观察效果 | 无回显结论 |
+|---|---|---|---|
+| `--duration N` | 任务详情回显 [UNVERIFIED — 回显可得性未实测] | ffprobe 时长 = N | 回显不可得时以 ffprobe 判定，记录「回显不可得」 |
+| `--resolution 720p` | 同上 | ffprobe 分辨率 = 720p 档 | 同上 |
+| `--aspect_ratio <按交付规格>` | 同上 | ffprobe 画幅 = 声明值（检查项 ④） | 同上 |
+| `--imageCount k` | 同上 | 输出条数 = k（检查项 ⑤） | 以输出条数为唯一判定 |
+| `--prefer_multi_shots` | 同上 | 成片镜头结构（多镜/单镜，配合检查项 ⑥ 场景检测） | 观察性判定，无独立 FAIL 线 |
+| `--enable_audio true` | 同上 | ffprobe 含音轨 | 回显不可得时以音轨存在性判定 |
+| `--hdr none` | **无回显可证** | ffprobe 色彩域仅作参考、不作 FAIL 依据 | **保持 [UNVERIFIED]** |
+| `--keepOriginalSound false` | **无回显可证** | 无输入原声即无可观察效果 | **保持 [UNVERIFIED]** |
+
+> 回显可得性本身未实测 [UNVERIFIED]；凡「服务端回显」与「可观察效果」两栏均不可证的参数（如 `--hdr none`、`--keepOriginalSound false`），一律保持 [UNVERIFIED]，不得以「提交成功且无参数告警」当生效证据。
 
 **内容**：验收片零 IP 元素（原创角色 + 中文本地化措辞，§3 原则）。
 
-**停止规则**：任一步失败 → `kling feedback`，记录损失；每步主跑限重跑 **1 次**；版权扫描拒（Step 6b SENSITIVE）**算失败——消耗该步 1 次重跑额度**；主跑失败后的重跑**直接重跑主跑、不再探针**（单价已由门内探针确认，重跑按同一单价计入预算）；总预算上限写死为 **1,490 灵感值（已含各步主跑的重跑 1 次与两项探针）**：3s×imageCount 2 探针 60 + 10s 主跑 100×2 + 30s×2 主跑 600×2 + 3s 探针 30（兜底）。**探针顺序（省 30）**：先跑 3s × imageCount 2（~60）——若恰扣 60，「5 张参考图单价」与「imageCount 2 计费」同时确认，imageCount 1 探针省去；若非 60，再补 3s × imageCount 1（~30）区分原因。**付费笔数明示**：全门 = 探针×2（首跑 + 兜底）+ 主跑×2（10s / 30s，各限重跑 1 次），均在 1,490 上限内。探针不设重跑，失败即停下报批。**门内探针确认项**（3s 探针 + 3s×imageCount 2 探针一并完成）：① **5 张参考图时每秒单价仍为 10 灵感值/s**——「单价与参考图张数无关」属**假设**（依据：API 积分价格页 [DOC] 推断——pricing-video 锚点短句「参考类视频…和视频角色主体都计入输入视频时长」未列参考图加倍项；CLI 灵感值池未验证，§1 两套计费 never mix），由门内探针在 CLI 上实际确认；② imageCount=2 计费（3s × 2 条 = 6 输出秒，预期 60 灵感值）——imageCount 2 的计费无法由 imageCount 1 探针推出，须单独探针。任一不符 → 停下重算报批，不自行加注。
+**停止规则**：任一步失败 → `kling feedback`，记录损失；每步主跑限重跑 **1 次**；版权扫描拒（Step 6b SENSITIVE）**算失败——消耗该步 1 次重跑额度**；主跑失败后的重跑**直接重跑主跑、不再探针**（单价已由门内探针确认，重跑按同一单价计入预算）；总预算上限写死为 **1,490 灵感值（已含各步主跑的重跑 1 次与两项探针）**：3s×imageCount 2 探针 60 + 10s 主跑 100×2 + 30s×2 主跑 600×2 + 3s 探针 30（兜底）。**探针双跑（v0.11.0 写死，废「恰扣 60 即省」捷径）**：3s × imageCount 2（~60）与 3s × imageCount 1（~30）两次探针**都跑**（1,490 预算已含两项），两次结果**联合解读**：imageCount 2 恰扣 60 且 imageCount 1 恰扣 30 → 「参考图不计费（单价与参考图张数无关）」与「输出条数线性计费」两条结论同时成立；任一不符或两次结果互相矛盾 → 逐项归因（单价漂移 / imageCount 计费非线性 / 参考图加倍），归因不清即停下报批，不自行加注。**付费笔数明示**：全门**最多 6 次付费提交**（探针×2 + 阶段主跑×2（10s / 30s）× 各最多 2 次（首跑 + 重跑 1 次）），均在 1,490 上限内。探针不设重跑，失败即停下报批。**门内探针确认项**（3s 探针 + 3s×imageCount 2 探针一并完成）：① **5 张参考图时每秒单价仍为 10 灵感值/s**——「单价与参考图张数无关」属**假设**（依据：API 积分价格页 [DOC] 推断——pricing-video 锚点短句「参考类视频…和视频角色主体都计入输入视频时长」未列参考图加倍项；CLI 灵感值池未验证，§1 两套计费 never mix），由门内探针在 CLI 上实际确认；② imageCount=2 计费（3s × 2 条 = 6 输出秒，预期 60 灵感值）——imageCount 2 的计费无法由 imageCount 1 探针推出，须单独探针。任一不符 → 停下重算报批，不自行加注。
 
 **Open probes before v1.0**: Flash 灵感值 exchange rate; Flash first_frame-only anchoring; API omni last_frame/middle_frame + refer_image mixing semantics; API/CLI account ID interoperability (element_id / voice_id created on one side usable from the other) [UNVERIFIED]; multimodal-edit endpoint viability for multi-character repair (Path B); 4.0 output copyright-lottery rate.
 
@@ -236,7 +254,7 @@ Ordering & mixing rules [DOC L133-136, L181-185]: 多张 middle_frame/refer_imag
 
 ```
 1. SCENE CONTEXT — hard counts ("EXACTLY <N> SUBJECTS — NO DUPLICATES, NO UNDECLARED EXTRA SUBJECT", N = actual subject count——人/宠物/吉祥物/机器人等全部声明主体), duration, shot count, genre, realism lock (**declared per genre** — live-action genres: photoreal live-action; no cartoon/CG/game look; animated/stylized genres invert this lock, see the §4 genre-adaptation table).
-2. ACTIVE REFERENCES — 图片1..图片N duty statements (N = actual reference count), one per character, each ending with a 100%-match preservation clause.
+2. ACTIVE REFERENCES — 图片1..图片N duty statements (N = actual reference count), one per subject/asset — 人物=定妆照（frontal character sheet）、产品=包装图（packaging shots）、场景=环境图（environment stills）、非人主体=多角度参考照 — each ending with a 100%-match preservation clause.
 3. LOCATION MAP — room layout, seat positions, camera side, travel axis; background text/boards declared blank and unreadable (genre adaptations per the §4 genre-adaptation table — e.g. product/ads declare brand copy instead of blank).
 4. FIRST FRAME AND SPATIAL BLOCKING — opening composition and where every character is at t=0.
 5. FORMAT MODE — shot list with hard cuts (or declared single take), each shot's time range, one primary action per beat.
@@ -248,6 +266,15 @@ Ordering & mixing rules [DOC L133-136, L181-185]: 多张 middle_frame/refer_imag
 ```
 
 **GUARD LINE "no text" priority**: the guard clause bans in-generation text by default. If a beat genuinely needs a diegetic sign (Step 11), remove "no text" from that generation's guard line AND declare the sign's content in section 3 (LOCATION MAP) — the scene-specific declaration overrides the default clause; never leave "no text" in the guard line while demanding on-screen text in the same prompt.
+
+**逐拍锚定句模板（按锚定对象分型，v0.11.0 架构参数化）**：+IDENTITY RE-ANCHORS 的锚定句按锚定对象分型套用（每拍一句、紧跟该拍主动作；锚定对象 = 第 2 段 ACTIVE REFERENCES 声明的素材位）：
+
+- **人脸型**（人物参考图）：`<时间>：<图片N>（<角色名>，保持相同面容、发型与服装）<动作/台词>`；
+- **产品型**（产品参考图）：`<时间>：<图片N>（<产品名>，保持相同 logo、包装与形态）<动作>`；
+- **场景型**（环境参考图；**空镜锚定亦属此型**——NO SUBJECTS 只声明无人物/动物主体，≠ 无锚定）：`<时间>：<图片N>（<场景名>，保持相同布局、材质与光线）<事件>`；
+- **非人主体型**（宠物/吉祥物/机器人参考图）：`<时间>：<图片N>（<主体名>，保持相同外形特征与配饰）<动作>`。
+
+素材位数量由第 2 段「one per subject/asset」决定，锚定句逐拍对应同一素材位；座次图/禁混脸仅 ≥2 主体启用（§4 主体数量触发规则）。
 
 **Official extension sections [DOC case 9②, the flagship full prompt]** — the seven sections are the skeleton; the official full example extends them with: `ACTION TIMING`（逐拍动作+硬切时间点）, `PHYSICS`（重量/形状保持/接触合法性）, `LIGHTING`（分段光向与回归）, `AUDIO`（环境底+分段音效+无音乐声明）, `CHARACTER ACTING`（单主体一致性+动作节奏）, `STYLE`（质感/颗粒/调色+端点帧保真）, `QUALITY`（手部/几何/阴影一致性+负面清单）, `POSITIVE CONSTRAINTS`（正向硬约束逐条）. Use the extension sections when the shot involves physical object interaction, editorial time jumps, or endpoint-frame fidelity; skip freely on simple beats.
 
@@ -328,7 +355,7 @@ Tool dependency: clone the sibling repo first — `git clone <kling45-workflow>`
 | kling-multi-elements-edit-api.md | /api/video/multi-elements (+ /create-multi-elements) | §4 Step 8 Path B（fetched 2026-12-29；本地 vs 重抓差异：本地头注释 6 行含 fetched/source 注记 vs 重抓 3 行、BOM 位置差 2 处、本地图片处为 [IMAGE] 占位 vs 重抓 base64 实数据——内容等价） |
 | llms-index.md | /llms.txt | 全站文档索引（本地落盘为 CRLF 行尾、线上为 LF；去 BOM + 行尾归一后内容与线上逐字节等价，差异纯为行尾——行号/条目引用不受影响） |
 
-**快照完整性清单**（13 份 = v0.9.1 撤库存量 12 份 + v0.9.4 补抓 1 份；只公开哈希与字节数，快照本体不入库；哈希双列口径见上；重抓后以本表核对完整性，重抓日期见 manifest.tsv；**原始哈希列仅维护者本地对账，跨环境核对只看规范化列**）：
+**快照完整性清单**（13 份 = v0.9.1 撤库存量 12 份 + v0.9.4 补抓 1 份；**其中 12 份可重抓，part1 仅本地历史留存不可重抓**——fetch.sh 结束按实际生成数与清单计数核对，part1 缺失时报「历史件仅本地留存」不完整而非完整成功；只公开哈希与字节数，快照本体不入库；哈希双列口径见上；重抓后以本表核对完整性，重抓日期见 manifest.tsv；**原始哈希列仅维护者本地对账，跨环境核对只看规范化列**）：
 
 | snapshot | bytes | 原始抓取 sha256 | 规范化 sha256 | 抓取日期 |
 |---|---|---|---|---|

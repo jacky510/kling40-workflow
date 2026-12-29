@@ -2,7 +2,25 @@
 
 All notable changes to kling40-workflow. Version single source: `SKILL.md` frontmatter (`version:`).
 
-> **历史冻结声明（2026-12-29 v0.10.2 起）**：已发布条目与 release notes 一律不再回改——历史条目中的数值为当时口径，现行值以 `SKILL.md` 为准；对已发布文件的修正通过镜像仓新 commit 发布（不重写历史），见 `docs/release.md`。
+> **历史冻结声明（2026-12-29 v0.10.2 起；v0.11.0 统一表述）**：已发布条目与 release notes **原文不可改，只允许追加带日期的 errata**——历史条目中的数值为当时口径，现行值以 `SKILL.md` 为准（与 `docs/release.md`「版本节奏」节同一表述）。
+
+## [0.11.0] — 2026-12-29
+
+### Changed — 第八轮外审返修（fetch.sh 落盘安全 / 定位贯穿 §5 模板参数化 / 发布顺序 / 探针双确认降级）+ 代理工作须知；0 灵感值，未实测未生成
+
+- **P1-1 fetch.sh 落盘安全重写**：下载一律到 mktemp 临时目录 + `curl -fSL`（失败即报错、跟随重定向、`-w` 解析最终状态码）→ 成功后双哈希并与 §9 清单比对输出**差异报告** → **报告后停止等人工确认**；仅 `--apply` 显式参数下经 `mv` 原子替换原件；禁止 `curl -o "$out"` 直写（grep 0 命中）。新增**内容体检**：实测 klingai 对不存在路径返回 HTTP 200 + SPA HTML 兜底页（非 404）——检出 HTML 兜底页按失败处理，不落盘不写 manifest（证伪腿：BOGUS 路径 → exit 1、目录零落盘）。适配原生 Windows curl 的 MSYS 路径坑（mktemp 路径经 `cygpath -m` 转 C:/ 风格）。
+- **P1-2 脚本位置自洽**：脚本开头 `cd "$(dirname "$0")"`，任意目录可执行；「先 cd docs/official-snapshots」指引删除（fetch.sh 用法注释 + README 双语快跑说明同批改）。
+- **P1-3 「13 份可重抓」名实统一**：改为「**12 份可重抓 + 1 份仅本地历史留存（part1）**」；脚本结束按实际生成数与清单计数核对（≠12 即 exit 3 中止不替换）；part1 本地缺失明确提示「历史件仅本地留存」、exit 4 不报完整成功。
+- **P1-4 multi-elements 组合下载拆分**：PART A / PART B 分别下载、分别校验 HTTP 状态并分别记 manifest（URL/状态码/ETag 或 Last-Modified），各自成功后才拼接生成第三产物；任一段失败即停、不产出正式文件；manifest 组合件来源标 PART A+B 各自 URL。
+- **P1-5 探针双确认降级 + 笔数**：撤「恰扣 60 即双确认」——3s × imageCount 1 与 3s × imageCount 2 两次探针**都跑**（1,490 预算已含），联合解读（60 且 30 → 参考图不计费 + 输出条数线性同时成立；不一致 → 逐项归因）；「付费笔数」改「**最多 6 次付费提交**（2 探针 + 2 阶段主跑 × 各最多 2 次）」；README 双语同族同步。
+- **P1-6 定位贯穿 §5 模板（架构参数化）**：「one per character」→「one per subject/asset（人物=定妆照；产品=包装图；场景=环境图；非人主体=多角度参考照）」；新增逐拍锚定句模板四型（人脸型/产品型/场景型/非人主体型）；Step 10 加无对白分支（空镜/产品片跳过 voice table、改环境声声明）；空镜 NO SUBJECTS 与场景锚定冲突消解（锚定对象=场景参考图，属第 1–2 层，≠ 无锚定）；座次图/防特征混合改按**主体数量 ≥2** 触发（不按类型一刀切，适配表五行 + 写死规则）；L77 选档表音色路由收口「固定音色（含单人配音）→ 4.0」（与 Flash 无音色管理结论一致）。
+- **P1-7 发布流程顺序**：release.md 镜像发布步骤改「全部前置检查（含泄漏 grep + 清单一致性自检）PASS → commit → push → tag → release」；发布后仅复验确认，不得以复验替代前置拦截。
+- **P2 全收**：双语 README release notes 链接 v0.10.1 → v0.10.3；历史冻结政策统一表述「原文不可改，只允许追加带日期的 errata」（CHANGELOG 头部 + release.md 版本节奏节两处同步）；证据等级清单补 [EXT]/[HYPOTHESIS] 定义（SKILL + 双语 README 三处同步）；验收参数矩阵四列（参数→服务端回显→可观察效果→无回显结论；`--hdr none`/`--keepOriginalSound false` 保持 [UNVERIFIED]）；场景检测仲裁规则写死（`scene>0.3` 命中 → 人工复核确认是否真硬切，命中≠自动失败）。
+- **审核包与结构盘点**：release.md 审核包定义补全（assets/、tools/、全部历史 release-notes 入包，「项目自有全部文件」名实一致）；新增「结构完整性对照」节（发布前 `git ls-files` 对照姊妹仓、缺失标准件逐项标注「有意省略/待补」；verifybot 验收卡固定追加全仓清单对照判据）。
+- **新增 AGENTS.md + CLAUDE.md**：代理工作须知一页（对标 kling45-workflow AGENTS.md 结构）；双仓镜像 / 版本真源 / verifybot 验收卡纪律 / 证据分级 / 开发禁区；CLAUDE.md 为同构副本。
+- 版本 +0.1（§5 架构参数化属结构变更）；banner 双份随版重生成（v0.11.0）。
+
+[0.11.0]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.11.0
 
 ## [0.10.3] — 2026-12-29
 
