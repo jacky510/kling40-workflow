@@ -1,20 +1,53 @@
 #!/usr/bin/env bash
-# kling40-workflow — 官方文档快照重抓脚本（v0.9.4）
+# kling40-workflow — 官方文档快照重抓脚本（v0.10.0）
 # 快照自 v0.9.1 起不入库（版权考量，2026-12-29 拍板）：本地保留，本脚本重抓官方原文。
-# v0.9.4 注：新增 kling-4-0-voice-customization.md（此前无快照、SKILL §9 引用处不可复现；官方 URL 见 llms-index）→ 共 13 份，SKILL §9 快照完整性清单同步。
+# v0.10.0 注：哈希双列 + manifest.tsv——
+#   ① norm() 规范化步骤写死（与 SKILL §9 双列口径一致）：去 UTF-8 BOM / CRLF→LF / 去文件头 HTML 注释块与首部空行；
+#   ② 每次运行在本目录写 manifest.tsv（本地，不入库）：file / URL / UTC 时间 / HTTP 状态 / ETag 或 Last-Modified / 字节数 / 原始 sha256 / 规范化 sha256；
+#   ③ SKILL §9 快照完整性清单为「原始抓取哈希 + 规范化哈希」双列，规范化列 = 本脚本 norm() 输出的 sha256。
+# v0.9.4 注：新增 kling-4-0-voice-customization.md → 共 13 份。
 # v0.9.2 注：3 份不能按原样复现本地——part1 不可重抓（URL 与 full 相同）、multi-elements 须按 PART A+B 拼接、
-# manual/elements 本地件：manual 已于 v0.9.3 尾以 curl 全量重抓（82883 B / 1169 行 LF，sha256 30e24d79…，重抓两次逐字节一致，覆盖线上 100%，含 §7.2/§8/§9/§10——此前 50000 字符截断缺 253 行的缺陷已修复）；
-# elements 为人工整理版（重抓为纯 markdown，除尾部约 301 字符截断外内容等价、字节不全同）。见各条注释。
-# 行尾注（v0.9.3）：本地 12 份快照中 llms-index / elements-api / prompt-guide-part1 为 CRLF、其余为 LF（manual 已随全量重抓转 LF），重抓件一律 LF
-# —— 其中仅 llms-index 与重抓件为纯行尾差（去 BOM + CRLF→LF 归一后与线上逐字节等价），勿误判为「线上已更新」；
-#    manual 截断史（已修复）：旧本地件为 web_fetch_exa 50000 字符截断抓取（覆盖线上 86.8%，缺 §7.2/§8/§9/§10 共 253 行），v0.9.3 尾全量重抓后不再存在；
-#    elements-api 差异主因仍是包装层/人工整理（见上条 v0.9.2 注；其截断仅丢尾 301 字符=1.5%）；prompt-guide-part1 本地为 20000 字符截断抓取，被 skip 不产生差异。
+#   manual 已于 v0.9.3 尾以 curl 全量重抓（82883 B / 1169 行 LF）；elements 为人工整理版。见各条注释。
+# 行尾注（v0.9.3）：重抓件一律 LF；本地 llms-index 为 CRLF（仅与重抓件差行尾，规范化后逐字节等价）。
 # 用法：cd docs/official-snapshots && bash fetch.sh
 # 抓取日期：2026-12-28/29；全部 URL 来自 https://klingai.com/document-api/llms.txt
+# 自审声明：本脚本无 cookie / token / 本地机路径。
 # 各文件用途见 SKILL.md §9 快照索引。
 set -euo pipefail
 
-fetch() { curl -sS -o "$1" "$2" && echo "ok  $1  <-  $2"; }
+MANIFEST="manifest.tsv"
+printf 'file\turl\tutc_time\thttp_status\tetag_or_last_modified\tbytes\traw_sha256\tnorm_sha256\n' > "$MANIFEST"
+
+# 规范化（v0.10.0 写死）：① 去 UTF-8 BOM ② CRLF→LF ③ 去文件头 HTML 注释块（<!-- 至首个 --> 行）与首部空行
+# 用 sed 实现（GNU sed 不给缺尾换行的文件补 \n，字节忠实；awk print 会补，故不用）
+norm() {
+  sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' \
+    | sed '/./,$!d' \
+    | sed '1{/^[[:space:]]*<!--/{:lc; /-->/!{N; b lc}; d}}' \
+    | sed '/./,$!d'
+}
+
+# record <file> <url> <http_status> <etag_or_last_modified> —— 追加一行 manifest
+record() {
+  local f="$1" u="$2" st="$3" em="$4" b raw nh
+  b=$(wc -c < "$f" | tr -d ' ')
+  raw=$(sha256sum "$f" | cut -d' ' -f1)
+  nh=$(norm < "$f" | sha256sum | cut -d' ' -f1)
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$f" "$u" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$st" "$em" "$b" "$raw" "$nh" >> "$MANIFEST"
+}
+
+# fetch <outfile> <url> —— 下载 + 记录 manifest（原始哈希 + 规范化哈希双列）
+fetch() {
+  local out="$1" url="$2" hdr st etag lm em
+  hdr=$(curl -sS -D - -o "$out" "$url")
+  st=$(printf '%s\n' "$hdr" | awk 'NR==1{print $2}')
+  etag=$(printf '%s\n' "$hdr" | tr -d '\r' | sed -n 's/^[Ee][Tt][Aa][Gg]:[[:space:]]*//p' | head -n 1)
+  lm=$(printf '%s\n' "$hdr" | tr -d '\r' | sed -n 's/^[Ll]ast-[Mm]odified:[[:space:]]*//p' | head -n 1)
+  em=${etag:-${lm:--}}
+  record "$out" "$url" "$st" "$em"
+  echo "ok  $out  <-  $url"
+}
 
 # 下两份重抓：manual 已为全量版且与重抓件逐字节一致（sha256 30e24d79…，v0.9.3 尾重抓）；elements 为人工整理版（SKILL §9 已注明）。
 fetch kling-4-0-manual.md                 "https://klingai.com/document-api/api/usage-guide/kling-4-0.md"
@@ -38,6 +71,7 @@ fetch kling-4-0-voice-customization.md    "https://klingai.com/document-api/api/
   printf '\n\n%s\n\n' '===== PART B: 多模态视频编辑（总览：初始化/选区/查询各页） ====='
   curl -sS "https://klingai.com/document-api/api/video/multi-elements.md"
 } > kling-multi-elements-edit-api.md && echo "ok  kling-multi-elements-edit-api.md  <-  PART A(create) + PART B(overview)"
+record kling-multi-elements-edit-api.md "https://klingai.com/document-api/api/video/multi-elements/create-multi-elements.md + https://klingai.com/document-api/api/video/multi-elements.md" "local-compose" "-"
 fetch llms-index.md                       "https://klingai.com/document-api/llms.txt"
 
-echo "done — 13 files"
+echo "done — 13 files; manifest written to $MANIFEST"

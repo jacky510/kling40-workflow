@@ -2,6 +2,26 @@
 
 All notable changes to kling40-workflow. Version single source: `SKILL.md` frontmatter (`version:`).
 
+## [0.10.0] — 2026-12-29
+
+### Changed — 第五轮外审返修（Copilot 五审全条目收口）+ 定位令落地（类型适配表 / 学说分级 / v1.0 门八修 / 哈希双列）
+
+- **版本号按 release.md +0.1 规则定为 0.10.0**（v0.9.4 已新增 §5.1/Step 6b/定位扩展；自 v0.9.4 起新增章节 → 次版本 +0.1）。
+- **定位令落地**：SKILL.md H1 与 frontmatter description 改通用定位（General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals），多人身份锚定表述为「旗舰学说 / 最难场景样板」而非仓边界。
+- **学说分级标注**：多人真人身份锚定 = 唯一经过（待）实测的学说（[FIELD on 4.5]，4.0 待 v1.0 门实测）；其余类型（单人/产品/空镜/广告/动画风格化…）一律标 [UNVERIFIED — 流程骨架适用，doctrine 未实测]。§5 写实锁（photoreal; no cartoon/CG）参数化为「按类型声明」——动画/风格化类型关闭该锁。
+- **§4 新增类型适配表**：多人剧情/单人/产品广告/空镜/风格化动画五类，每类三列（跳过哪些步 / 关闭哪些规则 / 补什么）；「关闭哪些规则」按三层口径（①保留且有用 ②空转可留 ③必须关），保留项的跨类型通用性照实标注为 [EXT]+多人实测外推（单人场景未单独实测）。产品/广告特别注明：自有商标展示合法且必要（§3 版权学说仅约束第三方 IP）；背景音乐一律后期（本管线不做音乐生成，此为歌舞剧被排除的原因）。
+- **模板去 5 人硬编码**：EXACTLY 5 PEOPLE / 图片1..5 / no sixth person 等改按实际人数参数化（EXACTLY <N> PEOPLE / 图片1..图片N / no undeclared extra person）；模板 A 的 5 张 `--image` 与 10s 门样例降为「多人样板示例」。
+- **README 双语与选型表矛盾修复**：单人归属统一为「单人简单场景可走本仓简化路径，单人复杂长镜走 kling45」——双语 README 选型表、姊妹仓经验法则与 SKILL §0 三处统一。
+- **上轮 4 项未闭环**：§0「mixing references with first/tail frames」限定 4.0（不含 Flash），混用语义标 [UNVERIFIED]；Step 8「4.0 全时长可修」改标 [UNVERIFIED]（omni Path A 文档无明示时长上限）；Step 8 Path B 图片上限按 multi-elements 快照 L60-61 原文分列（增加元素 1–2 张 / 编辑元素仅 1 张），图片上限两说法并述矛盾消除；Status 行 §5 拆分（官方七段骨架可安全使用，自加段落与 §5.1 按各自 [FIELD]/[EXT] 标注）。
+- **v1.0 门八修**：① 预算上限写死 1,430 灵感值（≈1,400，含各步主跑重跑 1 次；3s 探针不设重跑、失败即停报批）；② 打分改全片人工完整看 + 逐角色取全片最差时刻 ≥4（开头/中段/结尾抽点口径废止）；③ 1–5 分锚点定义照单写入并冻结（5=同一人看不出差异…1=换人或混脸）；④ 压力拍参数写死（转头 40°、短暂遮挡 0.8s、起立、走动）且只放 30s 步（10s 步不加压力拍）；⑤ 参数生效检查改效果核（任务详情回显参数逐项一致 + imageCount=1 只出 1 条 + ffprobe 画幅/分辨率），不再只看「提交成功且无参数告警」；⑥ 检查项③台词-说话人-口型补阈值 ≤0.5s 且仅指定说话人动嘴（对齐 Step 10）；⑦ 测试剧本每次修改另存新版本并记录改动、评分标准冻结不可改；⑧ imageCount 线性计费与参考图单价随张数关系一并入首个 3s 探针确认。
+- **§9 哈希双列**：快照完整性清单改「原始抓取哈希 + 规范化哈希」双列；规范化步骤写进 fetch.sh `norm()`（去 BOM / CRLF→LF / 去文件头注释块与首部空行，sed 实现不给缺尾换行文件补 `\n`）；fetch.sh 每次运行写 manifest.tsv（file/URL/UTC 时间/HTTP 状态/ETag 或 Last-Modified/字节数/双哈希）；自审无 cookie/token/本地路径；13 份原始哈希经本地件全量复算一致。
+- **§7**：`segment_chain.py` 标注仅 API 路径适用（CLI 分段边界为硬切，用不上）。
+- **§5.1 四处矛盾收敛**：≤11,000 字符 [DOC] 与 ≤8,000 tokens [EXT] 双口径写明并存与适用面（API 硬限 vs 社区质量预算，取更紧者）；超长删减次序统一（先缩台词 [DOC §5]，后删 VISUAL DETAILS [EXT 社区段]，re-anchors 永不删）；参考图数量与 Step 3 统一为「正面必配，侧面可选升级（2 张/人，5 人即满 10 张上限）」；「our field runs passed with a long negative guard line」补 [FIELD on 4.5]。
+- **公开仓残留清理**：[0.9.0] 死链改文字（公开镜像仓历史自 v0.9.3 起，无 v0.9.0 tag，发布实物存私有存档）；[0.9.1]/[0.9.2]/[0.9.3] 链接对公开仓实际 tag（v0.9.3）核对无误；双语 README「Release notes」链接改指 v0.9.4；API omni JSON 样例 voice 对象补 `id` 字段、prompt 补 `@voice_1` 引用，对齐快照 omni-api L95-96 结构与 @id 引用语法。
+- **门面**：双语 README 徽章与 banner `?v=` 随版本真源升至 v0.10 / v0.10.0；banner GIF 按 frontmatter 重新生成（版本戳同步）。
+
+[0.10.0]: （待发布；发布时替换为 https://github.com/jacky510/kling40-workflow/releases/tag/v0.10.0）
+
 ## [0.9.4] — 2026-12-29
 
 ### Changed — 第四轮外审返修（P0×3 + P1×8 + v1.0 验收门写死 + 快照方案补强）
@@ -12,17 +32,17 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 - **API 路径补细节 + 降级为参考（P0-4）**：节头注明「API 路径仅供参考；v1.0 验收只覆盖 CLI + 参考图路径」；补端点官方真实路径（`api-beijing.klingai.com/omni-video/kling-4.0`，快照 omni-api L234，外部评审误判已复核保留）、轮询 `GET /tasks?task_ids=`、鉴权 Bearer、参考图托管（url/base64，L126；file_upload 或自备）、计费口径（Open-Platform 积分账户，与 CLI 灵感值不同池）、voice contents 与说话人绑定写法（element/voice 的 id 结构，L95-96）。
 - **版权结算挪 Step 6b（P1-1）**：紧跟每次生成执行输出扫描，Path A/B 修复任务同样过扫描；原 Step 9 槽位保留防重编号（版本规则见 release.md）。
 - **Step 8 Path A CLI 槽位写明（P1-2）**：`--video=video_1..5` 按 CLI 实时声明；CLI 槽位与 API 语义 base_video/feature_video 的对应关系标 [UNVERIFIED]。
-- **30s 漂移探针成本口径两代对齐（P1-3 → F-1）**：P1-3 曾把单条 ~290 校准为 ~300；F-1 复核发现 v1.0 门内该步以 `--imageCount 2` 一次产出两条 = 60 输出秒 × 10 灵感值/s ≈ 600，故 release-notes v0.9.3「未验证欠账」条目改记双条 ≈600，三项合计 30（3s 探针）+ 100（10s 主跑）+ 600 = **730 灵感值**，与 SKILL.md §4 停止规则上限一致。
+- **30s 漂移探针成本口径两代对齐（P1-3 → F-1）**：P1-3 曾把单条 290（4.5 实测）粗校准为 ~300；F-1 复核发现 v1.0 门内该步以 `--imageCount 2` 一次产出两条 = 60 输出秒 × 10 灵感值/s ≈ 600，故 release-notes v0.9.3「未验证欠账」条目改记双条 ≈600，三项合计 30（3s 探针）+ 100（10s 主跑）+ 600 = **730 灵感值**（v0.9.4 时代口径，单趟、不含各步重跑；v0.10.0 起门内上限修正为 1,430 灵感值 ≈1,400，含各步重跑 1 次——见 SKILL.md §4 现行停止规则）。
 - **口径统一（P1-4）**：§2 Camera doctrine 标 [FIELD on 4.5]、「宽景漂移不明显」补 4.0 未验证标注；§8 第 2 条补模型归属（on 4.5）；§0「architectural, not hope-based」改为「architecturally supported（待接线正确的实跑确认）」；§2 三层锚定改「按可用性启用（CLI-only 项目第 3 层不可用）」；「two-layer quality doctrine」与 Step 7 统一为三层口径。
 - **证据计数统一 ×11（P1-5）**：release-notes v0.9.1/v0.9.3 的 10 改 11。
 - **CHANGELOG 发布表述统一（P1-6）**：0.9.1–0.9.3 已随 v0.9.3 发布，历史条目的发布状态表述统一（已发布条目不再标注待发布）。
 - **公开文件去过程叙述（P1-7）**：README/release.md 的发布回合措辞统一为「维护者回合」；CHANGELOG/release-notes 清理看板卡号与验收过程叙述——公开文件只写改了什么，过程证据留在看板。
 - **版本规则备忘（P1-8）**：自本版起「新增章节/重编号步骤 → 次版本号 +0.1」写入 `docs/release.md`。
-- **v1.0 acceptance gate 写死（§4）**：评分（每角色对照定妆照并排 1–5 分、每人每时间点 ≥4）；评审（用户本人 + 1 名未参与制作者独立打分取低者）；测试剧本（prompt 原文预先存档，必含压力拍——起立/走动/转头/短暂遮挡）；样本（30s 用 `--imageCount 2` 一次两条，双过才算）；检查项（人数零重复、无定格肖像开头、台词-说话人-口型对应、ffprobe 分辨率/画幅断言、服务端全参数接受）；内容（验收片零 IP 元素）；范围（仅 CLI+参考图路径，API/尾帧/Elements/voice 维持 [UNVERIFIED]）；停止规则（主跑各限重跑 1 次、总预算上限 730 灵感值，超限停下报批）。
+- **v1.0 acceptance gate 写死（§4）**：评分（每角色对照定妆照并排 1–5 分、每人每时间点 ≥4）；评审（用户本人 + 1 名未参与制作者独立打分取低者）；测试剧本（prompt 原文预先存档，必含压力拍——起立/走动/转头/短暂遮挡）；样本（30s 用 `--imageCount 2` 一次两条，双过才算）；检查项（人数零重复、无定格肖像开头、台词-说话人-口型对应、ffprobe 分辨率/画幅断言、服务端全参数接受）；内容（验收片零 IP 元素）；范围（仅 CLI+参考图路径，API/尾帧/Elements/voice 维持 [UNVERIFIED]）；停止规则（主跑各限重跑 1 次、总预算上限 730 灵感值，超限停下报批——v0.9.4 时代口径，该数字不含各步重跑；v0.10.0 起修正为 1,430 灵感值 ≈1,400，含各步重跑 1 次，见 SKILL.md §4 现行停止规则）。
 - **快照方案补强（§9）**：行号引用锚点化说明（第三方复现以「章节标题 + ≤20 字锚点短句」为准）；新增 13 份快照完整性清单（sha256 + 抓取日期 + 字节数，只公开哈希）；elements-api 人工整理版定性（依赖其的 [DOC] 结论标注「已按人工整理版核对，原始抓取件待复核」）；part1/voice-customization 引用处标「不可复现」；补抓 voice-customization 快照（fetch.sh 增至 13 份）；release.md 备忘 private-notes 需私有备份。
 - **§5.1 新增外部实践学说 [EXT]**：4.0 多参考选角规则（禁合影选角/一词一职/锁左右位/逐镜重锚/重叠素材指定胜者）、证据描述取代形容词、官方「少用否定句」与 GUARD LINE 的张力（保留并标注为开放优化）、4.0 prompt ≤8000 tokens、4.5 不迁移技巧清单。
 
-[0.9.4]: 未发布——本地 commit，push/tag/release 留维护者回合（公开仓镜像流程见 release.md）
+[0.9.4]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.9.4
 
 ## [0.9.3] — 2026-12-29
 
@@ -89,4 +109,4 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 - Flash 灵感值汇率探针、first_frame 单锚探针；
 - 4.0/Flash 版权抽签概率只能实战积累。
 
-[0.9.0]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.9.0
+[0.9.0]: 公开镜像仓重建历史后无 v0.9.0 tag（干净单 commit 种子自 v0.9.3 起）——v0.9.0 发布实物存于私有存档，公开链自 v0.9.3 起

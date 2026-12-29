@@ -1,18 +1,18 @@
 # kling40-workflow
 
-**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.9.4，draft 质量状态。**
+**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.10.0，draft 质量状态。**
 
 [English](README.md) | 简体中文
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.9%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.10%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.9.4" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.10.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
 把任意编码 agent 变成 Kling 4.0 / 4.0 Flash 视频导演：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。
 
 **范围说明**：歌舞剧是唯一不适用的类型——它需要音乐生成与舞蹈编排，本管线未覆盖；其余类型全部在范围内。多人真人身份锚定仍是**旗舰学说**（本工作流淬炼出的最难场景），但不再等于仓的边界。
 
-[工作流正本](SKILL.md) · [变更日志](CHANGELOG.md) · [发布说明](docs/release-notes-v0.9.3.md) · [English](README.md)
+[工作流正本](SKILL.md) · [变更日志](CHANGELOG.md) · [发布说明](docs/release-notes-v0.9.4.md) · [English](README.md)
 
 ---
 
@@ -43,9 +43,10 @@
 |---|---|
 | 多角色锚定、显式画幅、一次出 720p+、事后角色修复（视频编辑） | **4.0** |
 | 同上但 ≤20s、仅 720p、更便宜的探针/过滤二分 | **4.0 Flash** |
-| 单角色、45s 长镜头、480p 草稿→升档低价管线 | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+| 单人简单场景（短 vlog / 简单运镜） | **本仓简化路径** |
+| 单人复杂长镜头编排（45s 单长镜）、480p 草稿→升档低价管线 | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
 
-带证据标注的完整决策表：[SKILL.md §0](SKILL.md)。
+带证据标注的完整决策表：[SKILL.md §0](SKILL.md)。单人归属三处统一（本表、姊妹仓经验法则、SKILL §0）：单人简单场景可走本仓简化路径，单人复杂长镜走 kling45-workflow。
 
 ## 快速开始
 
@@ -56,8 +57,8 @@
 
 ## 状态
 
-- **状态**：Draft——§0/§1/§5（模型事实/计费/提示词架构）为 [DOC]/[MEAS] 背书可安全使用；§2/§3/§4 反漂移与版权部分系 4.5 实证外推到 4.0，v1.0 前须通过正确接线的多角色实测。
-- **v1.0 验收门**：一次正确接线的 `omni_ref_video` 多角色实测通过 SKILL.md §4 写死的验收门（评分/评审/压力剧本/预算上限 730 灵感值全部事先冻结）。
+- **状态**：Draft——§0/§1（模型事实/计费）为 [DOC]/[MEAS] 背书可安全使用；§5 内官方七段骨架可安全使用，自加段落与 §5.1 按各自标注（[FIELD on 4.5]/[EXT]）继承等级；§2/§3/§4 反漂移与版权部分系 4.5 实证外推到 4.0，v1.0 前须通过正确接线的多角色实测；非旗舰类型按同一骨架使用并标 [UNVERIFIED — doctrine 未实测]（SKILL §4 类型适配表）。
+- **v1.0 验收门**：一次正确接线的 `omni_ref_video` 多角色实测通过 SKILL.md §4 写死的验收门（评分/评审/压力剧本参数写死/预算上限 1,430 灵感值≈1,400 含各步重跑 1 次，全部事先冻结）。
 - **发布纪律**：无人值守禁 push/tag/release；每张改动卡须有验收卡 PASS 方可落地。
 
 ## 目录
@@ -72,4 +73,4 @@
 ## 姊妹仓关系
 
 - 上游：**[kling45-workflow](https://github.com/jacky510/kling45-workflow)**——本仓继承其方法论（11+1 阶段 / 4 质量门管线）、模板（§6）与 QC 工具；该仓是 4.5 Preview 长镜头单角色管线。
-- 经验法则：4.5 Preview 长镜头管线 → kling45-workflow；4.0 通用视频制作（多人身份锚定为旗舰场景）→ 本仓。
+- 经验法则（与上方选型表、SKILL §0 三处统一）：单人复杂长镜（4.5 Preview）→ kling45-workflow；单人简单场景与 4.0 通用视频制作（多人身份锚定为旗舰场景）→ 本仓。

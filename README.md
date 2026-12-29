@@ -1,18 +1,18 @@
 # kling40-workflow
 
-**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.9.4, draft quality.**
+**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.10.0, draft quality.**
 
 English | [简体中文](README.zh-CN.md)
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.9%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.10%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.9.4" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.10.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
 Turn any coding agent into a Kling 4.0 / 4.0 Flash video director: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates and every claim tagged by evidence level.
 
 **Scope note**: song-and-dance musicals are the one excluded genre — they need music generation and dance choreography, which this pipeline does not cover. Everything else (live-action drama, ads, product, scenes, solo vlog…) is in scope. Multi-character live-action identity anchoring remains the **flagship doctrine** — the hardest case the workflow was forged on — but it is no longer the repo's boundary.
 
-[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/release-notes-v0.9.3.md) · [简体中文](README.zh-CN.md)
+[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/release-notes-v0.9.4.md) · [简体中文](README.zh-CN.md)
 
 ---
 
@@ -43,9 +43,10 @@ Multi-character identity anchoring exists **only** in `omni_ref_video` (image_1.
 |---|---|
 | Multi-character anchoring, explicit aspect ratio, 720p+ in one pass, post-hoc character repair (video edit) | **4.0** |
 | Same but ≤20s, 720p-only, cheaper probing/filter-bisecting | **4.0 Flash** |
-| Single character, 45s long single take, cheap 480p draft→upscale pipeline | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+| Simple solo scenes (short vlog / simple camera moves) | **this repo's simplified path** |
+| Single character, complex long-take choreography (45s single take), cheap 480p draft→upscale pipeline | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
 
-Full decision table with evidence tags: [SKILL.md §0](SKILL.md).
+Full decision table with evidence tags: [SKILL.md §0](SKILL.md). Solo routing is unified across this table, the sister-repo rule of thumb, and SKILL §0: simple solo scenes can run on this repo's simplified path; complex solo long takes belong to kling45-workflow.
 
 ## Quick start
 
@@ -65,8 +66,8 @@ Full decision table with evidence tags: [SKILL.md §0](SKILL.md).
 
 ## Sister repo
 
-Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** — the 11+1-stage / 4-gate methodology, templates, and QC tools this repo inherits; the 4.5 Preview long-take single-character pipeline. Rule of thumb: 4.5 Preview long-take pipeline → kling45-workflow; 4.0 general production (multi-character anchoring as the flagship case) → this repo.
+Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** — the 11+1-stage / 4-gate methodology, templates, and QC tools this repo inherits; the 4.5 Preview long-take single-character pipeline. Rule of thumb (unified with the routing table above and SKILL §0): complex solo long takes (4.5 Preview) → kling45-workflow; simple solo scenes and 4.0 general production (multi-character anchoring as the flagship case) → this repo.
 
-## Status: v0.9 draft
+## Status: v0.10 draft
 
-§0/§1/§5 (model facts, billing, prompt architecture) are [DOC]/[MEAS]-backed and safe to use. The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses. **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script, budget cap 730 credits). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.
+§0/§1 (model facts, billing) are [DOC]/[MEAS]-backed and safe to use; within §5, the official seven-section skeleton is safe to use, while our added sections and §5.1 carry their own tags ([FIELD on 4.5]/[EXT]). The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested] (SKILL §4 genre-adaptation table). **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script with hard parameters, budget cap 1,430 credits ≈1,400 including one rerun per step). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.

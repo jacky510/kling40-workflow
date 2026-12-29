@@ -24,9 +24,9 @@
 
 ## 公开仓镜像流程（2026-12-29 起，双仓分工）
 
-- **私有开发仓**（本仓，全 git 历史，origin→archive）= 唯一开发正本；**公开仓** `~/Projects/kling40-workflow-public`（干净单 commit 种子 + 逐版提交）= 发布镜像。
-- 同步文件清单：`.gitignore`、`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`docs/**`、`assets/banner-*.gif`、`tools/generate_banner.py`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。`.gitignore` 承载快照/私有笔记排除规则，漏同步会让新增私有件在公开仓变为可跟踪（2026-12-29 t_0cbabd77 P2-02 实证）。
-- **清单一致性自检**：同步清单必须覆盖两仓全部 tracked 文件；可执行自检（在任一仓根执行，两段各 0 行输出为过；新增 tracked 文件时同批更新本清单与下述命令，否则维护者回合照清单同步会回滚或遗漏门面——2026-12-29 t_d4a5d969 / t_0cbabd77 实证）：
+- **私有开发仓**（本仓，全 git 历史，origin→archive）= 唯一开发正本；**公开镜像仓**（干净单 commit 种子 + 逐版提交；本机路径由维护者自持，不入库）= 发布镜像。
+- 同步文件清单：`.gitignore`、`SKILL.md`、`README.md`、`README.zh-CN.md`、`CHANGELOG.md`、`docs/**`、`assets/banner-*.gif`、`tools/generate_banner.py`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。`.gitignore` 承载快照/私有笔记排除规则，漏同步会让新增私有件在公开仓变为可跟踪（2026-12-29 实证）。
+- **清单一致性自检**：同步清单必须覆盖两仓全部 tracked 文件；可执行自检（在任一仓根执行，两段各 0 行输出为过；新增 tracked 文件时同批更新本清单与下述命令，否则维护者回合照清单同步会回滚或遗漏门面——2026-12-29 实证）：
 
 ```bash
 # ① docs/ 外的 tracked 文件应全部在正名清单内（0 行为过）：
