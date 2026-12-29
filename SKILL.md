@@ -1,7 +1,7 @@
 ---
 name: kling40-workflow
 description: "General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals. Forged on the hardest case: multi-character live-action identity anchoring (the flagship doctrine / hardest-case template, not a repo boundary). Built on official docs (fetched 2026-12-28/29), CLI-measured parameters, and one field-test cycle. Draft — field validation in progress."
-version: 0.12.0
+version: 0.12.1
 license: MIT
 compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent
 ---
@@ -336,7 +336,7 @@ All five production tools are **vendored in-repo** under `tools/` (source: kling
 
 > **行号引用锚点化说明**：全文对快照的 `L<行号>` 引用按**本仓本地落盘件**核对；第三方复现请以「**章节标题 + ≤20 字锚点短句**」定位（正文引文均已给出原文短句），行号仅作本仓参考——快照重抓或上游改版可能使行号位移，锚点短句不受影响。
 
-> **哈希双列（v0.10.0 起）**：清单同页给出**原始抓取哈希**（抓取落盘件原样）与**规范化哈希**两列。规范化步骤写死于 `fetch.sh` 的 `norm()`：① 去 UTF-8 BOM；② CRLF→LF；③ 去文件头 HTML 注释块（`<!--` 起、至首个 `-->` 行）与首部空行。原始列用于对账抓取日实物（13 份已于 2026-12-29 完成**本地复算**：本地落盘件与登记哈希逐字一致；**跨环境核对**以规范化列为准——其中 part1 / elements-api / multi-elements 三份对重抓件**预期不一致**，原因已在清单行内标注）；规范化列用于跨环境一致性核对（线上件按同一步骤规范化后应与规范化列一致，纯行尾/包装层差异不再构成假阳性）。fetch.sh 每次运行另写 `manifest.tsv`（本地，不入库）：file / URL / UTC 时间 / HTTP 状态 / ETag 或 Last-Modified / 字节数 / 双哈希。**哈希不一致处置（写死）**：任一哈希不一致 → 按下方快照索引表「用途」列找出依赖该快照的 [DOC] 结论**逐条复核**——官方文档更新属漂移非损坏；不得仅按哈希差异静默重抓覆盖。
+> **哈希双列（v0.10.0 起）**：清单同页给出**原始抓取哈希**（抓取落盘件原样）与**规范化哈希**两列。规范化步骤写死于 `fetch.sh` 的 `norm()`：① 去 UTF-8 BOM；② CRLF→LF；③ 去文件头 HTML 注释块（`<!--` 起、至首个 `-->` 行）与首部空行。原始列用于对账抓取日实物（13 份登记哈希 = 抓取日实物；现行本地件中 9 份抓取原样件与登记**逐字一致**，part1 / elements-api / multi-elements / llms-index 四份与登记原始哈希**不一致属预期**——part1 为截断历史件、elements-api 为人工整理版、multi-elements 为拼接件、llms-index 为本地形态件，原因已在清单行内标注；**跨环境核对**以规范化列为准）；规范化列用于跨环境一致性核对（线上件按同一步骤规范化后应与规范化列一致，纯行尾/包装层差异不再构成假阳性）。fetch.sh 每次运行另写 `manifest.tsv`（本地，不入库）：file / URL / UTC 时间 / HTTP 状态 / ETag 或 Last-Modified / 字节数 / 双哈希。**哈希不一致处置（写死）**：任一哈希不一致 → 按下方快照索引表「用途」列找出依赖该快照的 [DOC] 结论**逐条复核**——官方文档更新属漂移非损坏；不得仅按哈希差异静默重抓覆盖。
 
 **快照索引**（local snapshot ↔ official URL, klingai.com/document-api）:
 
@@ -353,10 +353,10 @@ All five production tools are **vendored in-repo** under `tools/` (source: kling
 | kling-4-5-preview-draft-to-video.md | /api/video/4-5-preview/draft-to-video | §0 supersession |
 | kling-pricing-video.md | /pricing/base/video | §1 双路径计费（生成含待编辑视频 ×2 / 多模态编辑 3积分/5s） |
 | kling-4-0-voice-customization.md | /api/video/4-0/voice-customization | §4 API voice 绑定 / Step 10 音色管理端点组（**v0.9.4 补抓**——此前无快照、引用处不可复现；官方 URL 见 llms-index） |
-| kling-multi-elements-edit-api.md | /api/video/multi-elements (+ /create-multi-elements) | §4 Step 8 Path B（fetched 2026-12-29；本地 vs 重抓差异：本地头注释 6 行含 fetched/source 注记 vs 重抓 3 行、BOM 位置差 2 处、本地图片处为 [IMAGE] 占位 vs 重抓 base64 实数据——内容等价） |
-| llms-index.md | /llms.txt | 全站文档索引（本地落盘为 CRLF 行尾、线上为 LF；去 BOM + 行尾归一后内容与线上逐字节等价，差异纯为行尾——行号/条目引用不受影响） |
+| kling-multi-elements-edit-api.md | /api/video/multi-elements (+ /create-multi-elements) | §4 Step 8 Path B（fetched 2026-12-29；本地为 **PART A+B 拼接件**（fetch.sh 组装口径：头注释 + 两段分隔标记），图片处为 base64 实数据——与纯重抓件预期不一致属拼接口径所致，非占位差异；本地逐字节形态见当日 manifest.tsv） |
+| llms-index.md | /llms.txt | 全站文档索引（本地行尾/字节形态随抓取史与覆盖策略而定——**fetch.sh --apply 不覆盖本件**，见下「覆盖策略」；规范化（去 BOM + CRLF→LF + 去头注释块）后与线上核对，行号/条目引用不受影响） |
 
-**快照完整性清单**（13 份 = v0.9.1 撤库存量 12 份 + v0.9.4 补抓 1 份；**其中 12 份可重抓，part1 仅本地历史留存不可重抓**——fetch.sh 结束按实际生成数与清单计数核对，part1 缺失时报「历史件仅本地留存」不完整而非完整成功；只公开哈希与字节数，快照本体不入库；哈希双列口径见上；重抓后以本表核对完整性，重抓日期见 manifest.tsv；**原始哈希列仅维护者本地对账，跨环境核对只看规范化列**）：
+**快照完整性清单**（13 份 = v0.9.1 撤库存量 12 份 + v0.9.4 补抓 1 份；**其中 12 份可重抓，part1 仅本地历史留存不可重抓**——fetch.sh 结束按实际生成数与清单计数核对，part1 缺失时报「历史件仅本地留存」不完整而非完整成功；只公开哈希与字节数，快照本体不入库；哈希双列口径见上；重抓后以本表核对完整性，重抓日期见 manifest.tsv；**原始哈希列仅维护者本地对账，跨环境核对只看规范化列**）。**覆盖策略（v0.11.0 返修写死）**：`fetch.sh --apply` 只替换 **9 份抓取原样件**；`kling-4-0-elements-api.md`（人工整理版）/ `kling-multi-elements-edit-api.md`（PART A+B 拼接件）/ `llms-index.md`（本地形态件）三份**派生/整理件一律不覆盖**（keep_local()）——重抓结果仅入 manifest.tsv 与差异报告并提示「请人工比对处置」，是否采用由人工决定；下表 bytes/原始 sha256 为**抓取日登记实物**，9 份与本地现行件逐字一致，上述 3 份与本地现行件不一致属预期（本地为派生/整理/形态件，非抓取原样）：
 
 | snapshot | bytes | 原始抓取 sha256 | 规范化 sha256 | 抓取日期 |
 |---|---|---|---|---|
@@ -371,8 +371,8 @@ All five production tools are **vendored in-repo** under `tools/` (source: kling
 | kling-4-5-preview-image-to-video.md | 42506 | bd017cb62a8279d4d360cf5b3f6d405ab7d62407499f42b8b37d29d74088606f | 55923fb42800f50b9981ed3ca3a1b4574821a29da147f198405c5745dcb8983b | 2026-12-28/29 |
 | kling-4-5-preview-draft-to-video.md | 28305 | 37228ead866b6554ff07f81046d95c49c86172126f0eab83ccf955834dbd7004 | 238ed07bb136501d348408a2d7029da4c340958ad9ad45ec54d3dfc76027704b | 2026-12-28/29 |
 | kling-pricing-video.md | 7832 | f7bff0284872276cdfba4c884526985ed672b67f5a47ca5d207474807d0f0882 | c8fd524beb579a3f6195878cbe3e68dd2b3b98b04e90ec39658c22785dcb0d7d | 2026-12-28/29 |
-| kling-multi-elements-edit-api.md | 46533 | 66ff8c19fdb6f5b9234c2854ecc379ae7fb3a5c364fe2b2c07a29b3bb272d2f9 | 00fe6c5eed6175b71e2557045f2fc910ba67d84d43c54d7ec073a84eeaa8f408 | 2026-12-28/29（PART A+B 拼接——**预期不一致 vs 重抓**：本地图片处为 [IMAGE] 占位 vs 重抓 base64 实数据） |
-| llms-index.md | 49816 | c9b30a978823acc76a061886858192e525f89c837eade98b8a5234cae36e6b57 | da6a38c018b70594420aa4307ba2f6726f4eb4de058c354251f94d459d9b1365 | 2026-12-28/29（本地 CRLF） |
+| kling-multi-elements-edit-api.md | 46533 | 66ff8c19fdb6f5b9234c2854ecc379ae7fb3a5c364fe2b2c07a29b3bb272d2f9 | 00fe6c5eed6175b71e2557045f2fc910ba67d84d43c54d7ec073a84eeaa8f408 | 2026-12-28/29（PART A+B 拼接——**预期不一致 vs 重抓**：本地为拼接件、图片处 base64 实数据，口径见快照索引行；**--apply 不覆盖本件**） |
+| llms-index.md | 49816 | c9b30a978823acc76a061886858192e525f89c837eade98b8a5234cae36e6b57 | da6a38c018b70594420aa4307ba2f6726f4eb4de058c354251f94d459d9b1365 | 2026-12-28/29（本地形态件：行尾/字节随抓取史与覆盖策略而定，跨环境核对以规范化列为准；**--apply 不覆盖本件**） |
 
 - Measured: `kling who_am_i` (CLI 0.5.10) model/argument/inputs specs for image_to_video & omni_ref_video; price probe 3s@720p+2refs=30 灵感值.
 - Field: 2026-12-28 5-character meeting-room project (4.5 Preview) — full-length single-take run passed with end-of-take identity drift; one output-stage copyright FAIL (full credit loss, logged); 16:9/1:1 sheet builds, seating/staging doctrine, copyright-lottery bisection probes. Loss/trigger details kept in private notes (untracked since v0.9.1).

@@ -1,79 +1,183 @@
 # kling40-workflow
 
-**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.12.0, draft quality.**
+**Turn any coding agent into a Kling 4.0 / 4.0 Flash video director.** General-purpose by design — every genre except song-and-dance musicals — and forged on the hardest case: multi-character live-action identity anchoring, the drift killer.
+
+> A production workflow for AI agents: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates, every claim tagged by evidence level. The **documents are battle-tested** (measured against live official docs, hash-verified snapshots, a 42-leg zero-credit smoke suite); the **multi-character doctrine is awaiting field validation** (the frozen v1.0 gate, budget 1,490 credits — see [End-to-end validation](#end-to-end-validation)).
 
 English | [简体中文](README.zh-CN.md)
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.12%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.12.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.12.1" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
-Turn any coding agent into a Kling 4.0 / 4.0 Flash video director: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates and every claim tagged by evidence level.
+From a one-line idea to a finished Kling 4.0 / Flash video. Your agent runs the whole pipeline; you make the calls at four gates.
 
-**Scope note**: song-and-dance musicals are the one excluded genre — the boundary is hard-defined: anything requiring **generated music** or **lip-synced singing** is out of scope (dance-free MVs and lip-sync singing included); dance choreography alone is not an exclusion reason (music is always post-produced). Everything else (live-action drama, ads, product, scenes, solo vlog…) is in scope. Multi-character live-action identity anchoring remains the **flagship doctrine** — the hardest case the workflow was forged on — but it is no longer the repo's boundary.
-
-[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/release-notes-v0.10.3.md) · [简体中文](README.zh-CN.md)
+[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [简体中文](README.zh-CN.md)
 
 ---
 
 ## Not another prompt collection
 
-This repo answers: **how does an agent reliably turn an idea into a finished Kling 4.0 / Flash video?** Prompting is a fraction of the work; the rest — command wiring, identity anchoring, budget discipline, copyright settlement, QC gates — is what this workflow operationalizes. Every claim in [SKILL.md](SKILL.md) is tagged with its evidence level:
+Kling repos almost all answer "how do I write this prompt". This repo answers a different question:
 
-- **[DOC]** official documentation (klingai.com, fetched 2026-12-28/29)
+**How does an AI agent reliably turn an idea into a finished Kling 4.0 / Flash video?**
+
+Prompting is a fraction of the work. The rest — command wiring, identity anchoring, budget discipline, copyright settlement, QC gates, drift repair — is what actually blocks an agent from finishing a video alone. That is everything this workflow operationalizes. And because agent workflows collect confident nonsense fast, every claim in [SKILL.md](SKILL.md) is tagged with its evidence level:
+
+- **[DOC]** official documentation (klingai.com; snapshots re-fetchable and hash-verified)
 - **[MEAS]** measured via CLI probes
 - **[FIELD]** our own paid generation runs
 - **[EXT]** third-party community / external practitioner experience — not official docs, not our own runs; re-validate before relying
 - **[HYPOTHESIS]** mechanistic reconstruction consistent with community evidence — not officially documented, not directly measured; working model
 - **[UNVERIFIED]** plausible but untested — probe before relying
 
-## Core doctrine at a glance
+## Three things — the documents are battle-tested, the doctrine is awaiting field validation
 
-### Rule 0 — command wiring (hard rule, zero-cost check)
+### 1. An agent-first, 12+6b-step workflow with four gates
 
-Multi-character identity anchoring exists **only** in `omni_ref_video` (image_1..N bound as 图片1..N in the prompt) and Elements. `image_to_video` is a single-subject first-frame animation command: a portrait passed as `first_image` becomes a frozen opening shot, and `keyframe_1..10` are temporal frames — **not** identity references. The official manual states it outright: reference materials must go through the `/omni-video/kling-4.0` endpoint, never the dedicated image-to-video endpoint. Our own 29s demo (290 credits) died exactly this way — which is why the pre-submission check (read the CLI log's `提交 inputs` line) is a mandatory gate.
+Project setup → script → art bible & references → storyboard → inputs → generation (price probe first) → **copyright settlement (Step 6b, after every generation)** → QC → drift repair → sound → post → assembly (long videos chain ≤30s segments). Four acceptance gates — **A** script review / **B** refs & frames review / **D** film QC / **C** final review — lock quality layer by layer; Gate D `--human-approved` can only be granted by you, after watching the actual deliverable. [SKILL.md](SKILL.md) is the full operational definition.
 
-### Three-layer identity anchoring
+The workflow's most expensive lesson is encoded as **Rule 0 (hard rule, zero-cost check)**: multi-character identity anchoring exists **only** in `omni_ref_video` (references bound as 图片1..N) and Elements — never in `image_to_video`, whose `first_image` is just a frozen opening shot. Our own 29s demo died exactly this way and cost **290 credits** — the portraits silently degraded into a static first frame. That real-credit accident is why the pre-submission check (read the CLI log's `提交 inputs` line) is a mandatory gate, and why the frozen v1.0 acceptance gate exists at all.
 
-1. **Reference images** — one frontal character sheet (定妆照) per character, bound per person in the prompt ("保持图片1相同的面容、发型与服装");
-2. **Per-beat anchors** — at every timestamped beat, name the speaker and re-anchor the reference;
-3. **(Optional, strongest [UNVERIFIED — ranking not measured]) Elements** — register each character once via the Open-Platform API, bind by id. Layers are enabled by availability (CLI-only projects run on layers 1–2).
+### 2. A genre-adaptation table: six genres × three rule tiers
 
-### Model routing
+One pipeline skeleton; per-genre doctrine in a single table ([SKILL.md §4](SKILL.md)) — for each genre, which rules to **keep**, which **idle harmlessly** (default: drop them), and which **must be disabled**:
 
-| You need | Use |
+| Genre | Status |
 |---|---|
-| Multi-character anchoring, explicit aspect ratio, 720p+ in one pass, post-hoc character repair (video edit) | **4.0** |
-| Same but ≤20s, 720p-only, cheaper probing/filter-bisecting | **4.0 Flash** |
-| Simple solo scenes (short vlog / simple camera moves; each **shot** ≤30s, no continuous camera route — multi-shot hard-cut chaining supports any total length) | **this repo's simplified path** |
-| Single character, complex long-take choreography (45s single take), cheap 480p draft→upscale pipeline | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+| Multi-character live-action drama (flagship) | doctrine field-proven on 4.5 Preview; 4.0 run pending the v1.0 gate |
+| Solo live-action (vlog / narration / solo drama) | [UNVERIFIED] — skeleton applies, doctrine untested |
+| Product / advertising | [UNVERIFIED] — e.g. the "no text" guard is **disabled** here (packaging text is the point) |
+| Empty scenes / environments | [UNVERIFIED] — identity layers re-target scene anchoring |
+| Stylized animation | [UNVERIFIED] — the photoreal lock is inverted into a style declaration |
+| Non-human characters (pets / mascots / robots) | [UNVERIFIED] — subject counting includes non-human cast |
 
-Full decision table with evidence tags: [SKILL.md §0](SKILL.md). Solo routing is unified across this table, the sister-repo rule of thumb, and SKILL §0: simple solo scenes (each shot ≤30s, no continuous camera route) can run on this repo's simplified path — multi-shot hard-cut chaining supports any total length; single shots >30s or needing a continuous camera route belong to kling45-workflow.
+We mark the untested rows instead of pretending they are proven — the table ships with the honest labels built in.
+
+### 3. Evidence grading + snapshot integrity governance
+
+- Every claim tagged `[DOC] / [MEAS] / [FIELD] / [EXT] / [HYPOTHESIS] / [UNVERIFIED]` at point of use — no silent folklore;
+- Official documentation is snapshotted and governed: `bash docs/official-snapshots/fetch.sh` re-fetches the 12 refetchable klingai.com snapshots into a temp dir, prints a hash diff report against the manifest, and replaces local files **only** on an explicit second `--apply` run (a fourth file, part1, is local-only for copyright reasons); a SPA HTML fallback page masquerading as HTTP 200 is detected and rejected;
+- Released changelog entries and release notes are frozen — corrections land as dated errata, and `docs/release.md` defines the discipline (no unattended push/tag/release; every change card lands only after an acceptance card passes).
 
 ## Quick start
 
-1. **Clone** this repo (or point your agent's skill loader at it);
-2. **Read [SKILL.md](SKILL.md)** — it is the full operational definition (version single-source: frontmatter `version:`). Works with Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent;
-3. **Re-fetch the official docs**: `bash docs/official-snapshots/fetch.sh` — runnable from any directory (the script locates itself); default mode downloads to a temp dir and prints a hash diff report, **replacing your local snapshots requires an explicit second run with `--apply`**; the manifest counts 12 refetchable klingai.com snapshots + 1 local-only historical file (prompt-guide-part1, not refetchable; not committed for copyright reasons — integrity hashes in SKILL.md §9);
-4. **Run the 12-step pipeline** (SKILL.md §4): project setup → script → art bible → storyboard → inputs → generation (price probe first) → copyright settlement (Step 6b) → QC → drift repair → sound → post → assembly, through gates **A** (script) → **B** (refs/frames) → **D** (film QC) → **C** (final review). Gate D `--human-approved` can only be granted by you, after watching the actual deliverable.
+### Give your agent the workflow (recommended)
 
-## Repository map
+- **Skill-capable hosts** (Claude Code, OpenClaw, Hermes Agent, …): drop [SKILL.md](SKILL.md) into the skills directory (Claude Code: `.claude/skills/kling40-workflow/`; OpenClaw uses the same Agent Skills format);
+- **AGENTS.md-native hosts** (OpenAI Codex, OpenCode, Cursor, …): point the agent at [AGENTS.md](AGENTS.md) — it bridges straight into SKILL.md and the docs.
 
-- `SKILL.md` — the workflow (single version source)
-- `README.zh-CN.md` — this page in Chinese
-- `CHANGELOG.md`, `docs/release-notes-*.md` — history per version
-- `docs/release.md` — release discipline (no unattended push/tag/release)
-- `tools/` — production tools **vendored from [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ 25e3086 / v1.2.1** (storyboard SVG / three-layer QC / title overlay / final assembly / API-path segment chaining; each file's header carries its provenance + adaptation notes) plus `tools/generate_banner.py` (README banner generator, adapted from kling45-workflow @ fb57c79; pure Pillow; version auto-read from SKILL.md frontmatter)
-- `templates/` — prop timeline / dialogue-action order / world bible (EN + zh; world bible extended with non-character-subject anchoring per SKILL §4)
-- `fonts/` — OFL fonts for Chinese rendering (MaShanZheng / LXGW WenKai, see `fonts/README.md`)
-- `tests/smoke_test.py` — zero-network, zero-credit smoke suite (`python tests/smoke_test.py`)
-- `LICENSE` — MIT · `ROADMAP.md` / `ROADMAP.zh-CN.md` — roadmap
-- `docs/official-snapshots/fetch.sh` — re-fetch script: 12 refetchable official doc snapshots + 1 local-only historical file (snapshots themselves are local-only; temp-dir download + diff report, `--apply` to replace)
+Then say:
 
-## Sister repo
+> I want a 30-second live-action short: five friends at a late-night food stall, one continuous take
 
-Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** — the 11+1-stage / 4-gate methodology, templates, and QC tools this repo inherits (vendored in-repo since v0.12.0, source @ 25e3086); the 4.5 Preview long-take single-character pipeline. Rule of thumb (unified with the routing table above and SKILL §0): complex solo long takes (4.5 Preview) → kling45-workflow; simple solo scenes and 4.0 general production (multi-character anchoring as the flagship case) → this repo.
+The agent runs the pipeline, asks for your sign-off at each gate, and probes prices before any paid submission.
 
-## Status: v0.12 draft
+### Use the tools directly
 
-§0/§1 (model facts, billing) are primarily [DOC]/[MEAS]-backed and safe to use, with the few inferences annotated in place (§1's copyright-filter economics is [FIELD on 4.5] and NOT covered by this safe label); within §5, the official seven-section skeleton is safe to use, while our added sections and §5.1 carry their own tags ([FIELD on 4.5]/[EXT]). The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested] (SKILL §4 genre-adaptation table). **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script with hard parameters, budget cap 1,490 credits including one rerun per step and both gate probes — 3s × imageCount-2 and 3s × imageCount-1, both run and jointly interpreted; at most 6 paid submissions in total). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.
+Zero-dependency (Python 3.10+ standard library + [ffmpeg](https://ffmpeg.org) on PATH; the `assemble_final.py render-text` subcommand additionally needs [Pillow](https://pypi.org/project/pillow/)). Verify the whole toolchain first with the zero-network, zero-credit smoke suite:
+
+```bash
+# 42-leg smoke suite: runs every tool on synthetic data. Zero network, zero credits.
+python tests/smoke_test.py
+
+# SVG storyboard: shot JSON -> visual storyboard (auto pagination, camera glyphs)
+python tools/storyboard_svg.py shots.json -o storyboard.svg
+
+# Film QC: deterministic checks auto-passed (duration/resolution/aspect); optional AI vision review.
+# rc=2 (INCOMPLETE) is EXPECTED here — fail-closed by design: it becomes rc=0 only with
+# --human-approved after a human has watched the actual deliverable.
+python tools/video_qc.py qc.json
+
+# Finishing: audio ducking / title cards / fade-out / tail-frame concat, one command
+python tools/assemble_final.py build assemble.json
+
+# Calligraphy title overlay: detect freeze points, overlay one character per freeze
+# (hard gate: freeze count must equal --chars count)
+python tools/title_overlay.py cut.mp4 --chars 食 --font fonts/MaShanZheng-Regular.ttf --out titled.mp4
+
+# Long-film segment chaining — API path only in this repo (CLI segments hard-cut by doctrine);
+# --dry-run prints the plan without writing anything
+python tools/segment_chain.py seg01-clean.mp4 --dry-run
+```
+
+The five production tools are **vendored from [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ 25e3086 / v1.2.1** (each file's header carries its provenance + adaptation notes); bundled Chinese fonts are SIL OFL 1.1, free for commercial use — see [fonts/README.md](fonts/README.md).
+
+ffmpeg install: **Windows** — download from [ffmpeg.org](https://ffmpeg.org) (or `winget install Gyan.FFmpeg`), add `bin` to PATH manually, verify with `ffmpeg -version`; **macOS** — `brew install ffmpeg`; **Linux** — not yet validated by this project, a distro package should work.
+
+## Host capability matrix
+
+This project is agent-first, but hosts differ in what they can do:
+
+**Hard requirement — your agent must be able to execute local commands** (`ffmpeg` + the official Kling CLI). Hosts that cannot run commands cannot produce a video with this workflow.
+
+| Host | Skill entry | Runs local commands | Shows generated images |
+|---|---|---|---|
+| Claude Code | SKILL.md (`.claude/skills/`) | ✔ | File paths — open them locally to review frames |
+| OpenAI Codex | AGENTS.md (native) | ✔ | File paths |
+| OpenCode | AGENTS.md (native) | ✔ | File paths |
+| Cursor | AGENTS.md (native) | ✔ | File paths |
+| OpenClaw | SKILL.md (same Agent Skills format) | ✔ | Host-dependent (paths or inline) |
+| Hermes Agent | SKILL.md | ✔ | Embedded inline (best) |
+
+Chat-only hosts **without local execution** (e.g. the ChatGPT web app) cannot produce a video with this workflow — at most script/plan assistance.
+
+Tooling note: generation goes through the official Kling CLI; if your host supports MCP, prefer the Kling MCP tools.
+
+## Scope & measured parameters
+
+**In scope**: every genre except song-and-dance musicals — the boundary is hard-defined: anything requiring **generated music** or **lip-synced singing** is out (dance-free MVs and lip-sync singing included); dance choreography alone is not an exclusion reason (music is always post-produced). Live-action drama, ads, product films, scenes, solo vlogs, animation, non-human characters — all in.
+
+**Which model when** (full decision table with evidence tags: [SKILL.md §0](SKILL.md)):
+
+| You need | Use |
+|---|---|
+| Multi-character anchoring, explicit aspect ratio, 720p+ in one pass, post-hoc character repair | **4.0** |
+| Same but ≤20s, 720p-only, cheaper probing/filter-bisecting | **4.0 Flash** |
+| Simple solo scenes (each **shot** ≤30s, no continuous camera route; hard-cut chaining supports any total length) | **this repo's simplified path** |
+| Single character, complex 45s long-take choreography, cheap 480p draft→upscale pipeline | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+
+**Measured on Kling 4.0 / Flash** (CLI surface; genre-specific craft rules live in the [SKILL.md §4](SKILL.md) genre-adaptation table):
+
+| Item | Measured |
+|---|---|
+| Single-generation limit | 4.0: 3–30s · 4.0 Flash: 3–20s |
+| 720p price | 10 credits/second (3s probe with 2 reference images = 30 credits) |
+| v1.0 gate probe order | 3s × imageCount 2 (≈60) **and** 3s × imageCount 1 (≈30) — both run, jointly interpreted |
+| v1.0 gate total budget | **1,490 credits** — includes one rerun per main run and both probes; at most 6 paid submissions |
+| Credit prices | drift with membership tier — re-probe before budgeting |
+
+> 4.0 picks resolution at generation (720p / 1080p / 4K, HDR on 1080p/4K) and has **no draft→upscale tier** — that two-step pipeline (480p draft → 1080p final) is 4.5 Preview's affordability path. Platform portals: Kling international = [kling.ai](https://kling.ai) · Kling China = [klingai.com](https://klingai.com); accounts, credit pools and pricing are separate per region — probe the region you will actually publish in.
+
+## End-to-end validation
+
+**Current status: documents battle-tested; field validation pending.** Concretely —
+
+- **Validated today, zero credits**: 42-leg smoke suite over the vendored toolchain (synthetic data, zero network, all passing); template parse-validation trio (release-package `parseFlags` re-run / fake-`kling` argv tokenization / dummy-model live probe); official-doc snapshot hashes vs. manifest; leak and checklist audits on every release.
+- **Banked in real credits**: one **290-credit mis-wired run** — portraits passed to `image_to_video` instead of `omni_ref_video`, producing a frozen-poster video. This single accident produced Rule 0, the mandatory `提交 inputs` pre-submission check, and the v1.0 gate design.
+- **Pending — the v1.0 gate**: one correctly-wired `omni_ref_video` multi-character field run (10s wiring validation + 30s single-take drift validation, frozen scoring, stress beats with hard parameters, budget 1,490 credits, max 6 paid submissions), acceptance criteria written into [SKILL.md §4](SKILL.md). Until it passes, the flagship doctrine is a documented hypothesis — not a demonstrated result. There is **no AI-generated sample film in this repo yet**; the first one is what the gate produces.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [SKILL.md](SKILL.md) | Full workflow definition — model facts, billing, anti-drift doctrine, pipeline, acceptance gates (agent entry point; version single source) |
+| [AGENTS.md](AGENTS.md) | Bridge for AGENTS.md-native hosts (same content map, lands in SKILL.md) |
+| [CHANGELOG.md](CHANGELOG.md) / `docs/release-notes-v*.md` | History per version (released entries frozen; errata only) |
+| [docs/release.md](docs/release.md) | Release discipline: pre-push checks, mirror sync checklist, facade rules |
+| [templates/](templates/) | Prop timeline / dialogue-action order / world bible (fill-in ready) |
+| [templates/zh/](templates/zh/) | Chinese versions of the templates |
+| [tests/smoke_test.py](tests/smoke_test.py) | Zero-network, zero-credit smoke suite (42 legs) |
+| [docs/official-snapshots/fetch.sh](docs/official-snapshots/fetch.sh) | Official-doc snapshot re-fetch + integrity report (12 refetchable + 1 local-only) |
+| [fonts/README.md](fonts/README.md) | Bundled OFL fonts and their license sources |
+| [ROADMAP.md](ROADMAP.md) | Future-release candidates |
+
+## Disclaimer
+
+- This project is **not affiliated with** Kuaishou Kling. "Kling" is used descriptively; all trademarks belong to their owners. Parameters are third-party independent measurements — platform rules prevail.
+- Follow your platform's AI-content labeling rules when publishing; the workflow's copyright-settlement step (Step 6b) screens outputs but does not replace your own rights diligence.
+- This repository currently contains **no AI-generated sample film**; all doctrine beyond the tagged official/measured facts is explicitly labeled with its evidence level — check the tags before relying.
+
+## License
+
+[MIT](LICENSE)

@@ -1,82 +1,182 @@
 # kling40-workflow
 
-**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.12.0，draft 质量状态。**
+**把任意编码 agent，变成一位 Kling 4.0 / 4.0 Flash 视频导演。** 通用型设计——除歌舞剧外全类型适用——并以最难场景淬炼成型：多人真人身份锚定，漂移杀手。
+
+> 一条面向 AI agent 的视频制作工作流：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。**文档面经过实战检验**（对照官方在线文档实测、哈希校验快照、42 腿零积分冒烟套件）；**多人学说尚待实测验证**（已写死的 v1.0 验收门，预算 1,490 灵感值——见[端到端验证](#端到端验证)）。
 
 [English](README.md) | 简体中文
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.12%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.12.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.12.1" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
-把任意编码 agent 变成 Kling 4.0 / 4.0 Flash 视频导演：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。
+从一句话创意到一部完成的 Kling 4.0 / Flash 视频。你的 agent 负责跑完全程，你只在四道闸上拍板。
 
-**范围说明**：歌舞剧是唯一不适用的类型——边界写死：凡需**生成音乐**、或需**唱歌对口型**的内容不在范围内（无舞蹈的 MV、对口型唱歌均含在内）；舞蹈编排本身若无音乐生成/对口型需求，不构成排除理由（配乐一律后期）。其余类型全部在范围内。多人真人身份锚定仍是**旗舰学说**（本工作流淬炼出的最难场景），但不再等于仓的边界。
-
-[工作流正本](SKILL.md) · [变更日志](CHANGELOG.md) · [发布说明](docs/release-notes-v0.10.3.md) · [English](README.md)
+[工作流正本](SKILL.md) · [变更日志](CHANGELOG.md) · [路线图](ROADMAP.zh-CN.md) · [English](README.md)
 
 ---
 
-## 不只是提示词合集
+## 不只是又一个提示词合集
 
-本仓回答的问题是：**agent 如何可靠地把一个想法变成一部完成的 Kling 4.0 / Flash 视频？** 提示词只占一小部分；其余——命令接线、身份锚定、预算纪律、版权结算、QC 门——才是本工作流落成制度的地方。[SKILL.md](SKILL.md) 全文每条结论标注证据等级：
+Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的是另一个问题：
 
-- **[DOC]** 官方文档（klingai.com，抓取于 2026-12-28/29）
+**「一个 AI agent 如何可靠地把一个想法做成一部完成的 Kling 4.0 / Flash 视频？」**
+
+提示词只占一小部分工作量。剩下的——命令接线、身份锚定、预算纪律、版权结算、QC 门、漂移修复——才是让 agent 独立做完一部视频的所有障碍，也正是本工作流落成制度的地方。而且因为 agent 工作流最容易积累「言之凿凿的瞎话」，[SKILL.md](SKILL.md) 全文每条结论都标注证据等级：
+
+- **[DOC]** 官方文档（klingai.com；快照可重抓、哈希校验）
 - **[MEAS]** CLI 实测
-- **[FIELD]** 真实生成跑
+- **[FIELD]** 本仓真实付费生成
 - **[EXT]** 第三方社区/外部实践者经验——非官方文档、非本仓实测；依赖前先复核
 - **[HYPOTHESIS]** 与社区证据一致的机制重构——非官方记载、未直接实测；按工作模型对待
 - **[UNVERIFIED]** 未验证——依赖前先探针
 
-## 核心学说速览
+## 三件事——文档面经过实战检验，学说尚待实测验证
 
-### Rule 0——接线规则（硬规则，零成本检查）
+### 1. Agent-first 的 12+6b 步流程，四道验收闸
 
-多人身份锚定**只**存在于 `omni_ref_video`（全能参考；image_1..N 以 图片1..N 绑进提示词）与 Elements。`image_to_video` 是单主体首帧动画命令：人像传进 `first_image` 会变成定格开场帧，`keyframe_1..10` 是时间轴节点——**不是**身份参考。官方手册明言：参考素材必须走 `/omni-video/kling-4.0` 端点，不能进专用图生端点。我们自己的 29 秒演示（290 灵感值）正是死于此——所以提交前检查（读 CLI 日志的 `提交 inputs` 行）是强制门。
+立项 → 剧本 → 美术正典与参考 → 分镜 → 输入帧 → 生成（先跑价格探针）→ **版权结算（Step 6b，紧跟每次生成）** → QC → 漂移修复 → 语音 → 后期 → 合成（长视频按 ≤30s 分段接力）。四道验收闸——**A** 剧本审 / **B** 参考与帧审 / **D** 成片 QC / **C** 终审——把质量责任层层锁死；Gate D `--human-approved` 只能由你本人看完实际成片后授予。[SKILL.md](SKILL.md) 是给 agent 的完整操作定义。
 
-### 三层身份锚定
+流程里最昂贵的一课被写死为 **Rule 0（硬规则，零成本检查）**：多人身份锚定**只**存在于 `omni_ref_video`（参考图以 图片1..N 绑进提示词）与 Elements——绝不在 `image_to_video` 里，后者的 `first_image` 只是定格开场帧。我们自己的 29 秒演示正是死于此，代价 **290 灵感值**——人像被静默降格成一张静态首帧。这单真金白银的事故催生了提交前强制门（读 CLI 日志的 `提交 inputs` 行），也是 v1.0 验收门存在的原因。
 
-1. **参考图**——每角色一张正面定妆照，提示词内逐人绑定（「保持图片1相同的面容、发型与服装」）；
-2. **逐拍锚定**——每个时间戳节拍点名说话人并重锚参考；
-3. **（可选，最强 [UNVERIFIED — 层级排序未实测]）Elements**——经 Open-Platform API 一次性注册角色后按 id 绑定。三层按可用性启用（CLI-only 项目用第 1–2 层）。
+### 2. 类型适配表：六类 × 三层规则开关
 
-### 选型路由
+同一条流程骨架；各类型的学说收进唯一一张表（[SKILL.md §4](SKILL.md)）——每个类型标清哪些规则**保留**、哪些**空转可留**（默认删）、哪些**必须关**：
 
-| 你的需求 | 用 |
+| 类型 | 状态 |
 |---|---|
-| 多角色锚定、显式画幅、一次出 720p+、事后角色修复（视频编辑） | **4.0** |
-| 同上但 ≤20s、仅 720p、更便宜的探针/过滤二分 | **4.0 Flash** |
-| 单人简单场景（短 vlog / 简单运镜；**单镜** ≤30s 且无需连续运镜路线——多段硬切拼接支持任意总长） | **本仓简化路径** |
-| 单人复杂长镜头编排（45s 单长镜）、480p 草稿→升档低价管线 | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+| 多人真人剧情（旗舰样板） | 学说已在 4.5 Preview 实证；4.0 实测待 v1.0 门 |
+| 单人真人（vlog / 口播 / 单人剧情） | [UNVERIFIED]——骨架适用，学说未实测 |
+| 产品 / 广告 | [UNVERIFIED]——如「无文字」守卫在此**必须关**（包装文字正是需求） |
+| 空镜 / 场景 | [UNVERIFIED]——身份层改锚场景 |
+| 风格化动画 | [UNVERIFIED]——写实锁反转为风格声明 |
+| 非人角色（宠物 / 吉祥物 / 机器人） | [UNVERIFIED]——主体计数含非人阵容 |
 
-带证据标注的完整决策表：[SKILL.md §0](SKILL.md)。单人归属三处统一（本表、姊妹仓经验法则、SKILL §0）：单人简单场景（单镜 ≤30s 且无需连续运镜路线）可走本仓简化路径——多段硬切拼接支持任意总长；单镜 >30s 或需连续运镜路线走 kling45-workflow。
+未经实测的行，我们标注出来而不是假装已验证——诚实标签是表的一部分。
+
+### 3. 证据分级 + 快照完整性治理
+
+- 每条结论在使用处就地标注 `[DOC] / [MEAS] / [FIELD] / [EXT] / [HYPOTHESIS] / [UNVERIFIED]`——不留无出处的口口相传；
+- 官方文档快照化治理：`bash docs/official-snapshots/fetch.sh` 把 12 份可重抓的 klingai.com 快照下载到临时目录，对 manifest 输出哈希差异报告，**只有显式再跑一次 `--apply` 才替换本地文件**（另 1 份 part1 因版权考量仅本地留存）；klingai 对不存在路径返回 HTTP 200 + SPA HTML 兜底页的坑已被检出并拒绝；
+- 已发布条目与 release notes 原文冻结——订正只以带日期 errata 追加；`docs/release.md` 写死发布纪律（无人值守禁 push/tag/release；每张改动卡须有验收卡 PASS 方可落地）。
 
 ## 快速开始
 
-1. **Clone** 本仓（或把 agent 的技能加载器指向它）；
-2. **读 [SKILL.md](SKILL.md)**——完整操作定义（版本真源 = frontmatter `version:`）。适用于 Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / 任何具技能能力的 agent；
-3. **重抓官方文档**：`bash docs/official-snapshots/fetch.sh`——任意目录可执行（脚本自定位）；默认模式下载到临时目录并输出哈希差异报告，**替换本地快照须再显式跑一次 `--apply`**；清单 = 12 份可重抓 klingai.com 快照 + 1 份仅本地历史留存（part1，不可重抓；因版权考量不入库，完整性哈希见 SKILL.md §9）；
-4. **按 12 步流程走**（SKILL.md §4）：立项 → 剧本 → 美术正典 → 分镜 → 输入帧 → 生成（先跑价格探针）→ 版权结算（Step 6b）→ QC → 漂移修复 → 语音 → 后期 → 合成，过 **A**（剧本）→ **B**（参考/帧）→ **D**（成片 QC）→ **C**（终审）四道门。Gate D `--human-approved` 只能由你本人看完实际成片后授予。
+### 给 agent 装（推荐）
 
-## 状态
+- **有 skill 机制的宿主**（Claude Code、OpenClaw、Hermes Agent 等）：把 [SKILL.md](SKILL.md) 放进 skills 目录（Claude Code：`.claude/skills/kling40-workflow/`；OpenClaw 用同一套 Agent Skills 格式）；
+- **原生读 AGENTS.md 的宿主**（OpenAI Codex、OpenCode、Cursor 等）：让 agent 直接读 [AGENTS.md](AGENTS.md)——它会桥接进 SKILL.md 与全部文档。
 
-- **状态**：Draft——§0/§1（模型事实/计费）以 [DOC]/[MEAS] 为主背书可安全使用（个别推断已就地标注；§1 版权经济学为 [FIELD on 4.5]，不在此 safe 标签覆盖内）；§5 内官方七段骨架可安全使用，自加段落与 §5.1 按各自标注（[FIELD on 4.5]/[EXT]）继承等级；§2/§3/§4 反漂移与版权部分系 4.5 实证外推到 4.0，v1.0 前须通过正确接线的多角色实测；非旗舰类型按同一骨架使用并标 [UNVERIFIED — doctrine 未实测]（SKILL §4 类型适配表）。
-- **v1.0 验收门**：一次正确接线的 `omni_ref_video` 多角色实测通过 SKILL.md §4 写死的验收门（评分/评审/压力剧本参数写死/预算上限 1,490 灵感值（含各步主跑重跑 1 次与两项门内探针 3s × imageCount 2 + 3s × imageCount 1——**两项都跑、结果联合解读**；全门最多 6 次付费提交），全部事先冻结）。
-- **发布纪律**：无人值守禁 push/tag/release；每张改动卡须有验收卡 PASS 方可落地。
+然后说：
 
-## 目录
+> 我想做一条 30 秒真人短片：深夜大排档五个朋友，一镜到底
 
-- `SKILL.md` — 工作流正本（版本真源 = frontmatter `version:`）
-- `README.md` — 本页英文版
-- `CHANGELOG.md`、`docs/release-notes-*.md` — 逐版本历史
-- `docs/release.md` — 发布纪律（含门面约定：双语 README / 徽章粒度 / camo `?v=` 规则）
-- `tools/` — 生产工具，**自 [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ 25e3086 / v1.2.1 vendored 入仓**（分镜 SVG / QC 三层 / 后期字幕 / 拼装 / API 路径分段接力；每文件头注明来源与适配说明），另有 `tools/generate_banner.py`（README banner 生成器，改编自 kling45-workflow @ fb57c79；纯 Pillow；版本自动取 SKILL.md frontmatter）
-- `templates/` — 道具时间线 / 台词动作表 / 世界观圣经（EN+zh；世界圣经按 SKILL §4 扩展了非人物主体锚定字段）
-- `fonts/` — 中文渲染 OFL 字体（马善政 / 霞鹜文楷，见 `fonts/README.md`）
-- `tests/smoke_test.py` — 零网络零积分冒烟套件（`python tests/smoke_test.py`）
-- `LICENSE` — MIT · `ROADMAP.md` / `ROADMAP.zh-CN.md` — 路线图
-- `docs/official-snapshots/fetch.sh` — 重抓脚本：12 份可重抓官方文档快照 + 1 份仅本地历史留存（快照本体仅本地保留；临时目录下载 + 差异报告，`--apply` 才替换）
+agent 按流程走完全程、每道闸向你拍板，任何付费提交前先跑价格探针。
 
-## 姊妹仓关系
+### 只用工具
 
-- 上游：**[kling45-workflow](https://github.com/jacky510/kling45-workflow)**——本仓继承其方法论（11+1 阶段 / 4 质量门管线）、模板（§6）与 QC 工具（自 v0.12.0 起 vendored 入本仓，来源 @ 25e3086）；该仓是 4.5 Preview 长镜头单角色管线。
-- 经验法则（与上方选型表、SKILL §0 三处统一）：单人复杂长镜（4.5 Preview）→ kling45-workflow；单人简单场景与 4.0 通用视频制作（多人身份锚定为旗舰场景）→ 本仓。
+零依赖（Python 3.10+ 标准库 + PATH 上的 [ffmpeg](https://ffmpeg.org)；`assemble_final.py render-text` 子命令另需 [Pillow](https://pypi.org/project/pillow/)）。先用零网络零积分冒烟套件验证整条工具链：
+
+```bash
+# 42 腿冒烟套件：合成数据跑遍每件工具。零网络，零积分。
+python tests/smoke_test.py
+
+# SVG 分镜稿：镜头 JSON → 可视化分镜（自动分页、运镜符号）
+python tools/storyboard_svg.py shots.json -o storyboard.svg
+
+# 成片 QC：确定性项自动判（时长/分辨率/画幅）；可选 AI 视觉判读。
+# 此处退出码 2（INCOMPLETE）属预期 fail-closed 设计：人工看完实际成片并加
+# --human-approved 后才是 rc=0（PASS）。
+python tools/video_qc.py qc.json
+
+# 成片后期：贴音闪避 / 片尾字卡 / 淡出 / 尾帧拼接，一条命令
+python tools/assemble_final.py build assemble.json
+
+# 片名书法字叠加：帧差检测定格点，按定格点逐字叠加（硬门：定格段数须与字数一致）
+python tools/title_overlay.py cut.mp4 --chars 食 --font fonts/MaShanZheng-Regular.ttf --out titled.mp4
+
+# 长片分段接力——本仓仅 API 路径适用（CLI 路径按学说分段边界=硬切）；
+# --dry-run 只打印计划，零写入
+python tools/segment_chain.py seg01-clean.mp4 --dry-run
+```
+
+五件生产工具**自 [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ 25e3086 / v1.2.1 vendored 入仓**（每文件头注明来源与适配说明）；内置中文字体均为 SIL OFL 1.1 免费商用，见 [fonts/README.md](fonts/README.md)。
+
+ffmpeg 安装：**Windows**——从 [ffmpeg.org](https://ffmpeg.org) 下载构建（或 `winget install Gyan.FFmpeg`），把 `bin` 目录手动加进 PATH，开新终端 `ffmpeg -version` 验证；**macOS**——`brew install ffmpeg`；**Linux**——本项目尚未验证，发行版包通常可用。
+
+## 宿主能力矩阵
+
+本项目是 agent-first 的，但宿主能力有差异：
+
+**硬要求——你的 agent 必须能本地执行命令**（ffmpeg + 官方 kling CLI）。不能执行命令的宿主无法用本流程产出视频。
+
+| 宿主 | skill 入口 | 本地执行命令 | 生成图片显示 |
+|---|---|---|---|
+| Claude Code | SKILL.md（`.claude/skills/`） | ✔ | 文件路径——本地打开看帧 |
+| OpenAI Codex | AGENTS.md（原生） | ✔ | 文件路径 |
+| OpenCode | AGENTS.md（原生） | ✔ | 文件路径 |
+| Cursor | AGENTS.md（原生） | ✔ | 文件路径 |
+| OpenClaw | SKILL.md（同一 Agent Skills 格式） | ✔ | 视宿主前端（路径或内嵌） |
+| Hermes Agent | SKILL.md | ✔ | 内嵌显示（最佳） |
+
+纯聊天、**不能本地执行命令**的宿主（如 ChatGPT 网页版）无法用本流程产出视频——最多做剧本/规划辅助。
+
+工具入口：生成走官方 kling CLI；宿主支持 MCP 时优先 Kling MCP 工具。
+
+## 适用边界与实测参数
+
+**适用**：除歌舞剧外全类型——边界写死：凡需**生成音乐**、或需**唱歌对口型**的内容不在范围内（无舞蹈的 MV、对口型唱歌均含在内）；舞蹈编排本身若无音乐生成/对口型需求，不构成排除理由（配乐一律后期）。真人剧情、广告、产品片、场景、单人 vlog、动画、非人角色——全部在范围内。
+
+**什么时候用哪个模型**（带证据标注的完整决策表：[SKILL.md §0](SKILL.md)）：
+
+| 你的需求 | 用 |
+|---|---|
+| 多角色锚定、显式画幅、一次出 720p+、事后角色修复 | **4.0** |
+| 同上但 ≤20s、仅 720p、更便宜的探针/过滤二分 | **4.0 Flash** |
+| 单人简单场景（**单镜** ≤30s 且无需连续运镜路线；多段硬切拼接支持任意总长） | **本仓简化路径** |
+| 单人复杂 45s 长镜头编排、480p 草稿→升档低价管线 | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+
+**Kling 4.0 / Flash 实测参数**（CLI 面；类型专属工艺规则见 [SKILL.md §4](SKILL.md) 类型适配表）：
+
+| 项 | 实测值 |
+|---|---|
+| 单条生成时长上限 | 4.0：3–30s · 4.0 Flash：3–20s |
+| 720p 单价 | 10 灵感值/秒（带 2 张参考图的 3s 探针 = 30 灵感值） |
+| v1.0 门探针顺序 | 3s × imageCount 2（≈60）**与** 3s × imageCount 1（≈30）——两项都跑、联合解读 |
+| v1.0 门总预算 | **1,490 灵感值**——已含每步主跑重跑 1 次与两项探针；全门最多 6 次付费提交 |
+| 灵感值单价 | 随会员档漂移——做预算前先重探 |
+
+> 4.0 在生成时选分辨率（720p / 1080p / 4K，HDR 需 1080p/4K），**没有草稿→升档两步管线**——那套（480p 草稿 → 1080p 正片）是 4.5 Preview 的低价路径。平台入口：可灵国际版 = [kling.ai](https://kling.ai) · 可灵中国版 = [klingai.com](https://klingai.com)；两版账号、积分池与定价相互独立——在哪个区发布，就在哪个区实测。
+
+## 端到端验证
+
+**现状：文档面经过实战检验；实测验证待做。** 具体来说——
+
+- **今日已验证，零积分**：42 腿冒烟套件跑遍 vendored 工具链（合成数据、零网络、全 PASS）；模板解析三件套验证（发布包 `parseFlags` 复跑 / 假 `kling` argv 分词 / 假模型名活体探针）；官方文档快照哈希对 manifest 核对；每次发布跑泄漏与清单审计。
+- **已用真金白银换来**：一次 **290 灵感值的错接线跑**——人像传进了 `image_to_video` 而不是 `omni_ref_video`，产出一张「冻结海报」。这一单事故直接催生了 Rule 0、强制 `提交 inputs` 提交前检查与 v1.0 验收门设计。
+- **待做——v1.0 门**：一次正确接线的 `omni_ref_video` 多角色实测（10s 接线验证 + 30s 单长镜漂移验证、评分事先冻结、压力拍参数写死、预算 1,490 灵感值、最多 6 次付费提交），验收判据写进 [SKILL.md §4](SKILL.md)。它通过之前，旗舰学说是一份「有文档的假设」——不是已演示的结果。**本仓目前没有 AI 生成样片**；第一条样片就是这道门的产出。
+
+## 文档
+
+| 文档 | 内容 |
+|---|---|
+| [SKILL.md](SKILL.md) | 工作流全定义——模型事实、计费、反漂移学说、流程、验收闸（agent 操作入口；版本真源） |
+| [AGENTS.md](AGENTS.md) | AGENTS.md 原生宿主的桥接文件（同一内容地图，落点 SKILL.md） |
+| [CHANGELOG.md](CHANGELOG.md) / `docs/release-notes-v*.md` | 逐版本历史（已发布条目冻结；只收 errata） |
+| [docs/release.md](docs/release.md) | 发布纪律：推送前检查、镜像同步清单、门面规则 |
+| [templates/](templates/) | 道具时间线 / 台词动作表 / 世界观圣经（即填即用） |
+| [templates/zh/](templates/zh/) | 中文版模板 |
+| [tests/smoke_test.py](tests/smoke_test.py) | 零网络零积分冒烟套件（42 腿） |
+| [docs/official-snapshots/fetch.sh](docs/official-snapshots/fetch.sh) | 官方文档快照重抓 + 完整性报告（12 份可重抓 + 1 份仅本地） |
+| [fonts/README.md](fonts/README.md) | 内置 OFL 字体与许可出处 |
+| [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md) | 未来版本候选 |
+
+## 声明
+
+- 本项目与快手可灵（Kling）官方**无隶属关系**；「Kling」商标归其权利方所有，此处仅作描述性使用。参数为第三方独立实测，平台规则以官方为准。
+- 对外发布请遵守所在平台的 AI 内容标注要求；工作流的版权结算步（Step 6b）做输出端筛查，但不替代你自身的权利尽调。
+- 本仓目前**不含 AI 生成样片**；标注事实（[DOC]/[MEAS]）之外的学说均带证据等级标签——依赖前先看标签。
+
+## License
+
+[MIT](LICENSE)
