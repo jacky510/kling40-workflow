@@ -1,12 +1,12 @@
 # kling40-workflow
 
-**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.10.2, draft quality.**
+**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.10.3, draft quality.**
 
 English | [简体中文](README.zh-CN.md)
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.10%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.10.2" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.10.3" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
 Turn any coding agent into a Kling 4.0 / 4.0 Flash video director: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates and every claim tagged by evidence level.
 

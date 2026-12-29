@@ -4,6 +4,15 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 
 > **历史冻结声明（2026-12-29 v0.10.2 起）**：已发布条目与 release notes 一律不再回改——历史条目中的数值为当时口径，现行值以 `SKILL.md` 为准；对已发布文件的修正通过镜像仓新 commit 发布（不重写历史），见 `docs/release.md`。
 
+## [0.10.3] — 2026-12-29
+
+### Fixed - P2 返修（Canonical 画幅占位符化 + 历史 notes 冻结提示；0 灵感值，未实测未生成）
+
+- **Canonical 执行模板画幅硬编码清零（P2-1）**：模板 A/B 的 CLI 行与 API omni JSON 样例的 `--aspect_ratio 16:9` / `"aspect_ratio": "16:9"` 改为 `<按交付规格>` 占位——与 Step 6 / §8 第 1 条「按交付规格显式传画幅（竖屏 9:16/信息流均合法）」口径对齐；能力枚举（§0 auto/21:9/16:9/9:16/1:1）、官方 API 支持比例枚举、v1.0 验收门 ④（720p/16:9 固定）与历史实测记述不动。
+- **历史 notes 顶部冻结提示（P2-2）**：`docs/release-notes-v0.9.3.md` 与 `docs/release-notes-v0.9.4.md` 各加 1 行顶部提示（历史冻结 + 单一真源：已发布文件一律不再回改；本文件内数值为发布时口径，现行值以 SKILL.md 为准），消除恢复原文带回的失效活指针（730 vs §4 现行 1,490）——CHANGELOG 已发布条目按冻结政策不回改，由头部冻结声明兜底。
+
+[0.10.3]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.10.3
+
 ## [0.10.2] — 2026-12-29
 
 ### Fixed — 第七轮外审返修（停止规则矛盾/适配表补全/历史冻结+单一真源/泄漏检查大小写；0 灵感值，未实测未生成）

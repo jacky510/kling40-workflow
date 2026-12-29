@@ -1,12 +1,12 @@
 # kling40-workflow
 
-**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.10.2，draft 质量状态。**
+**Kling 4.0 / 4.0 Flash 通用 AI 视频制作工作流——除歌舞剧外全类型适用（写实剧情/广告/产品/场景/单人 vlog…），以多人真人身份锚定这一最难场景为样板学说。v0.10.3，draft 质量状态。**
 
 [English](README.md) | 简体中文
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.10%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.10.2" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.10.3" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
 把任意编码 agent 变成 Kling 4.0 / 4.0 Flash 视频导演：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。
 

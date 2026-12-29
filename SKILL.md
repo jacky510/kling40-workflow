@@ -1,7 +1,7 @@
 ---
 name: kling40-workflow
 description: "General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals. Forged on the hardest case: multi-character live-action identity anchoring (the flagship doctrine / hardest-case template, not a repo boundary). Built on official docs (fetched 2026-12-28/29), CLI-measured parameters, and one field-test cycle. Draft — field validation in progress."
-version: 0.10.2
+version: 0.10.3
 license: MIT
 compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent
 ---
@@ -155,7 +155,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 
     kling omni_ref_video --model kling-video-v4_0 \
       --prompt "<七段式提示词：人物用 图片1..图片N 绑定身份>" \
-      --duration 10 --resolution 720p --aspect_ratio 16:9 --hdr none \
+      --duration 10 --resolution 720p --aspect_ratio <按交付规格> --hdr none \
       --imageCount 1 --prefer_multi_shots true --enable_audio true --keepOriginalSound false \
       --image ./vp.png --image ./dev1.png --image ./dev2.png --image ./qa.png --image ./hr.png
     # 槽位（CLI 实时声明 2026-12-29）：--image 按序填 image_1..image_10；--video=video_1..5；--audio=audio_1..3。
@@ -167,7 +167,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
     kling omni_ref_video --model kling-video-v4_0 \
       --prompt "<七段式提示词：参考图用 图片1..图片N 绑定身份，Elements 主体在 prompt 内以 <<<id>>> 绑定>" \
       --elements '[{"id":"…","bindName":"…","type":"image"}]' \
-      --duration 10 --resolution 720p --aspect_ratio 16:9 --hdr none \
+      --duration 10 --resolution 720p --aspect_ratio <按交付规格> --hdr none \
       --imageCount 1 --prefer_multi_shots true --enable_audio true --keepOriginalSound false \
       --image ./vp.png --image ./dev1.png --image ./dev2.png --image ./qa.png --image ./hr.png
 
@@ -195,7 +195,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
         {"type": "last_frame", "id": "last_1", "url": "https://…/end_state.png"},
         {"type": "voice", "voice_id": "<音色定制接口返回或系统预置>", "id": "voice_1"}
       ],
-      "settings": {"resolution": "720p", "duration": "10", "aspect_ratio": "16:9"}
+      "settings": {"resolution": "720p", "duration": "10", "aspect_ratio": "<按交付规格>"}
     }
 
 Ordering & mixing rules [DOC L133-136, L181-185]: 多张 middle_frame/refer_image 必须带 `id`；图片类素材同传时 first_frame 必须第一张、last_frame 最后一张，并建议 prompt 内以 `@id` 引用；音色至多 3 个；`settings.audio: original`（保留输入视频原声）时**不可同时引用音色参考**，且必须至少传一段 base_video/feature_video。
