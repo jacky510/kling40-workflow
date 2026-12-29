@@ -1,6 +1,6 @@
 # ============================================================================
 # Vendored into kling40-workflow from kling45-workflow @ 25e3086 (v1.2.1), 2026-12-29.
-# 适配说明（kling40）：无代码改动（仅加 provenance 头）。docstring 中 qc-demo45.json / examples/zhzhen45 等为上游示例路径（本仓暂无 examples/，待实测产出物策展后再建）；SKILL §6 计划的「画幅 assert」确定性扩展未随本卡实现——留作 v1.0 gate 前置项（见 ROADMAP）。
+# 适配说明（kling40）：无代码改动（仅加 provenance 头）；docstring 注释中的上游内部验收卡号已摘除（泄漏门：内部卡号不进被跟踪文件）。docstring 中 qc-demo45.json / examples/zhzhen45 等为上游示例路径（本仓暂无 examples/，待实测产出物策展后再建）；SKILL §6 计划的「画幅 assert」确定性扩展未随本卡实现——留作 v1.0 gate 前置项（见 ROADMAP）。
 # 除上述适配点外与上游逐字节一致；上游本体更新时按本 provenance 头重新 diff。
 # ============================================================================
 # -*- coding: utf-8 -*-
@@ -129,7 +129,7 @@ qc 配置结构：
 - 视觉判读用「中性化措辞」生成提示词（避免内容过滤误拦）；
 - 读图模型必须吃图：glm-5.3-flash（glm-5.3 不吃图，400 code 1210）；
 - 自动判读只做「逐项帧证」与「崩坏扫描」，不替代人亲读与全片连看。
-教训内建（2026-12-27 返修，verifybot t_ed686f66 三项 MAJOR）：
+教训内建（2026-12-27 返修，三项 MAJOR）：
 - 视觉模型是思考模型，reasoning_tokens 计入 max_tokens：1500 时拼图推理吃满 1499、content=0 →
   max_tokens 默认 6000（--vision-max-tokens），finish_reason=length 自动 ×2 提额重试一次，报告单列 reasoning_tokens；
 - 时窗型陈述不带窗 → 每帧都问 → 不相干帧 FAIL → 整项恒 FAIL（假阳性）→ extra_checks 支持 {text,start,end}，
