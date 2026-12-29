@@ -1,18 +1,72 @@
 # kling40-workflow
 
-**Kling 4.0 / 4.0 Flash 多人真人写实短片管线（v0.9.3，draft 质量状态）。** 完整工作流定义见 [SKILL.md](SKILL.md)。
+**General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals; forged on the hardest case: multi-character live-action identity anchoring (the drift killer). v0.9.4, draft quality.**
 
-- **状态**：Draft——§0/§1/§5（模型事实/计费/提示词架构）为 [DOC]/[MEAS] 背书可安全使用；§2/§3/§4 反漂移与版权部分系 4.5 实证外推到 4.0，v1.0 前须通过正确接线的多角色实测。
-- **证据分级**：全文每条结论标注 [DOC]（官方文档）/ [MEAS]（CLI 实测）/ [FIELD]（真实生成跑）/ [UNVERIFIED]（未验证）。
+English | [简体中文](README.zh-CN.md)
 
-## 姊妹仓关系
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.9%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-- 上游：**kling45-workflow**（v1.2.0）@ `~/Projects/kling45-workflow`——方法论（12 阶段 / 4 质量门管线）、模板（§6）、QC 工具均继承自该仓，本仓是其在 Kling 4.0 / Flash 上的适配草稿。
-- 4.5 Preview 长镜头单角色管线 → kling45-workflow；4.0 多角色身份锚定管线 → 本仓。
-- 本仓发布纪律对齐上游 `docs/release.md`（简版）：无人值守禁 push/tag/release，push 与 release 须 jacky 在场回合执行。
+<p align="center"><img src="assets/banner-en.gif?v=v0.9.4" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
-## 目录
+Turn any coding agent into a Kling 4.0 / 4.0 Flash video director: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates and every claim tagged by evidence level.
 
-- `SKILL.md` — 工作流正本（版本真源 = frontmatter `version:`）
-- `docs/official-snapshots/` — 12 份 klingai.com 官方文档快照（DOC 证据链，抓取于 2026-12-28/29）。**自 v0.9.1 起不入库**（本地保留）；重抓脚本 `docs/official-snapshots/fetch.sh`，URL 与文件一一对应
-- `docs/private-notes-ip-probes.md` — 版权探针私有实测笔记（不入库，本地保留）
+**Scope note**: song-and-dance musicals are the one excluded genre — they need music generation and dance choreography, which this pipeline does not cover. Everything else (live-action drama, ads, product, scenes, solo vlog…) is in scope. Multi-character live-action identity anchoring remains the **flagship doctrine** — the hardest case the workflow was forged on — but it is no longer the repo's boundary.
+
+[Workflow definition](SKILL.md) · [Changelog](CHANGELOG.md) · [Release notes](docs/release-notes-v0.9.3.md) · [简体中文](README.zh-CN.md)
+
+---
+
+## Not another prompt collection
+
+This repo answers: **how does an agent reliably turn an idea into a finished Kling 4.0 / Flash video?** Prompting is a fraction of the work; the rest — command wiring, identity anchoring, budget discipline, copyright settlement, QC gates — is what this workflow operationalizes. Every claim in [SKILL.md](SKILL.md) is tagged with its evidence level:
+
+- **[DOC]** official documentation (klingai.com, fetched 2026-12-28/29)
+- **[MEAS]** measured via CLI probes
+- **[FIELD]** our own paid generation runs
+- **[UNVERIFIED]** plausible but untested — probe before relying
+
+## Core doctrine at a glance
+
+### Rule 0 — command wiring (hard rule, zero-cost check)
+
+Multi-character identity anchoring exists **only** in `omni_ref_video` (image_1..N bound as 图片1..N in the prompt) and Elements. `image_to_video` is a single-subject first-frame animation command: a portrait passed as `first_image` becomes a frozen opening shot, and `keyframe_1..10` are temporal frames — **not** identity references. The official manual states it outright: reference materials must go through the `/omni-video/kling-4.0` endpoint, never the dedicated image-to-video endpoint. Our own 29s demo (290 credits) died exactly this way — which is why the pre-submission check (read the CLI log's `提交 inputs` line) is a mandatory gate.
+
+### Three-layer identity anchoring
+
+1. **Reference images** — one frontal character sheet (定妆照) per character, bound per person in the prompt ("保持图片1相同的面容、发型与服装");
+2. **Per-beat anchors** — at every timestamped beat, name the speaker and re-anchor the reference;
+3. **(Optional, strongest) Elements** — register each character once via the Open-Platform API, bind by id. Layers are enabled by availability (CLI-only projects run on layers 1–2).
+
+### Model routing
+
+| You need | Use |
+|---|---|
+| Multi-character anchoring, explicit aspect ratio, 720p+ in one pass, post-hoc character repair (video edit) | **4.0** |
+| Same but ≤20s, 720p-only, cheaper probing/filter-bisecting | **4.0 Flash** |
+| Single character, 45s long single take, cheap 480p draft→upscale pipeline | **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** |
+
+Full decision table with evidence tags: [SKILL.md §0](SKILL.md).
+
+## Quick start
+
+1. **Clone** this repo (or point your agent's skill loader at it);
+2. **Read [SKILL.md](SKILL.md)** — it is the full operational definition (version single-source: frontmatter `version:`). Works with Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent;
+3. **Re-fetch the official docs**: `bash docs/official-snapshots/fetch.sh` (13 klingai.com snapshots; not committed for copyright reasons — the script's URLs map 1:1 to filenames, integrity hashes in SKILL.md §9);
+4. **Run the 12-step pipeline** (SKILL.md §4): project setup → script → art bible → storyboard → inputs → generation (price probe first) → copyright settlement (Step 6b) → QC → drift repair → sound → post → assembly, through gates **A** (script) → **B** (refs/frames) → **D** (film QC) → **C** (final review). Gate D `--human-approved` can only be granted by you, after watching the actual deliverable.
+
+## Repository map
+
+- `SKILL.md` — the workflow (single version source)
+- `README.zh-CN.md` — this page in Chinese
+- `CHANGELOG.md`, `docs/release-notes-*.md` — history per version
+- `docs/release.md` — release discipline (no unattended push/tag/release)
+- `tools/generate_banner.py` — README banner generator (adapted from [kling45-workflow](https://github.com/jacky510/kling45-workflow) @ fb57c79 / v1.2.1 `assets/generate_banner.py`; pure Pillow; version auto-read from SKILL.md frontmatter)
+- `docs/official-snapshots/fetch.sh` — re-fetch script for the 13 official doc snapshots (snapshots themselves are local-only)
+
+## Sister repo
+
+Upstream: **[kling45-workflow](https://github.com/jacky510/kling45-workflow)** — the 11+1-stage / 4-gate methodology, templates, and QC tools this repo inherits; the 4.5 Preview long-take single-character pipeline. Rule of thumb: 4.5 Preview long-take pipeline → kling45-workflow; 4.0 general production (multi-character anchoring as the flagship case) → this repo.
+
+## Status: v0.9 draft
+
+§0/§1/§5 (model facts, billing, prompt architecture) are [DOC]/[MEAS]-backed and safe to use. The anti-drift staging and copyright sections (§2/§3/§4) are extrapolated from one 4.5 Preview field cycle onto 4.0 — treat as strong hypotheses. **v1.0 requires one correctly-wired `omni_ref_video` multi-character field run** passing the acceptance gate written into SKILL.md §4 (frozen scoring, judges, stress script, budget cap 730 credits). Draft discipline: no unattended push/tag/release; every change card lands only after an acceptance card passes.

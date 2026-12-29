@@ -4,11 +4,11 @@
 
 ## 红线
 
-1. **无人值守禁 push / tag / release。** push 与 release 由维护者在场回合执行；看板/定时触发的无人值守回合被平台闸拦截属预期，勿绕路重试。
+1. **无人值守禁 push / tag / release。** push 与 release 由维护者回合执行；看板/定时触发的无人值守回合被平台闸拦截属预期，勿绕路重试。
 2. **版本单一真源** = `SKILL.md` frontmatter 的 `version:`；tag、徽章均由它派生。
 3. 凭据零入库：API key 等凭据只在本机 secrets 目录与本地 `.env`，任何情况下不进对话/文档/git。提交前抽查（tracked 文件，可执行）：`git grep -niE "bearer [a-z0-9]{20,}"` 须 0 命中；散文中出现环境变量名（如 `KLING_API_KEY`）不算命中。快照自 v0.9.1 起不入库，不再涉及快照内占位符。
-4. `docs/official-snapshots/` 是 DOC 证据链，**自 v0.9.1 起不入库**（版权考量，2026-12-29 拍板）：本地保留，`fetch.sh` 提供与文件一一对应的官方 URL 重抓命令。
-5. **kling40-workflow 每张改动卡合入 main 前，须有一张 verifybot 验收卡 PASS；无验收卡不得发布。**
+4. `docs/official-snapshots/` 是 DOC 证据链，**自 v0.9.1 起不入库**（版权考量，2026-12-29 拍板）：本地保留，`fetch.sh` 提供与文件一一对应的官方 URL 重抓命令；完整性清单见 SKILL §9（仅公开哈希/字节数）。
+5. **每张改动卡合入 main 前，须有一张验收卡 PASS；无验收卡不得发布。**
 
 ## 版本节奏
 
@@ -18,10 +18,29 @@
 | 官方快照更新（DOC 证据链刷新） | 本地更新 + 刷新 fetch.sh 对应条目与抓取日期（不入库）；若引发 SKILL.md 口径修正则一并 bump |
 | README / release.md 文案 | 不强制发版 |
 
-## 推送前检查（jacky 在场回合）
+> **版本规则备忘（自 v0.9.4 起）**：新增章节或重编号步骤 → 次版本号 **+0.1**；纯文字/口径修订仍 +0.0.1。
+
+> **私有备份备忘**：`docs/private-notes-ip-probes.md`（版权探针实测，不入库）为单点风险——需维护者**私有备份**（实际备份操作与路径由维护者自持，不在公开仓写路径）。
+
+## 公开仓镜像流程（2026-12-29 起，双仓分工）
+
+- **私有开发仓**（本仓，全 git 历史，origin→archive）= 唯一开发正本；**公开仓** `~/Projects/kling40-workflow-public`（干净单 commit 种子 + 逐版提交）= 发布镜像。
+- 同步文件清单：`SKILL.md`、`README.md`、`CHANGELOG.md`、`docs/**`——**排除** `docs/official-snapshots/*.md`（快照不入库）与一切未跟踪件。
+- 发布步骤（维护者回合执行）：① 私有仓验收 PASS 后，把上述清单文件同步进镜像仓工作树 → ② 镜像仓 `git commit` → ③ `git push` → ④ `git tag v<版本>` → ⑤ `gh release create`（release notes 取对应 `docs/release-notes-v*.md`）。
+- 镜像仓不得出现：快照本体、私有笔记、未跟踪实验件；每次发布前以本节清单核对一遍。
+
+## 门面（facade）约定（2026-12-29 起）
+
+- **双语 README**：`README.md`（英文主版）+ `README.zh-CN.md`（中文版），顶部互链、内容同构；现有中文 README 内容已并入 zh 版。
+- **状态徽章粒度 = major.minor**（如 `status-v0.9 draft`）；patch 位不进徽章（对齐姊妹仓 kling45-workflow）。
+- **banner 工具**：`tools/generate_banner.py`（源自 kling45-workflow @ fb57c79 / v1.2.1 的 `assets/generate_banner.py`，适配本仓 12+6b 阶段与 4 道门）；banner 版本自动取 SKILL.md frontmatter `version:`，无需手改。
+- **camo 防缓存**：两语言 README 的 banner `<img src>` 必须带 `?v=<当前版本>`；**每次版本 bump 必同步更新两处 `?v=`**（见下方检查单）。
+
+## 推送前检查（维护者回合）
 
 1. [ ] `git status` 干净，本次工作已并入 main；
 2. [ ] 凭据抽查通过（见红线 3）；
 3. [ ] 版本真源与 tag 意图一致；
-4. [ ] verifybot 验收卡 PASS（见红线 5），方执行 tag / release；
+4. [ ] 验收卡 PASS（见红线 5），方执行 tag / release；
 5. [ ] **每版 release 后**：维护者将审核包送外部 LLM 评审；外审发现项在下一版以返修卡闭环，评审原文附任务卡评论。
+6. [ ] 双语 README banner `?v=` 与版本真源（SKILL.md frontmatter）一致；

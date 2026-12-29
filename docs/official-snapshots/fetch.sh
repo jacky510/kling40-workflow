@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# kling40-workflow — 官方文档快照重抓脚本（v0.9.3）
+# kling40-workflow — 官方文档快照重抓脚本（v0.9.4）
 # 快照自 v0.9.1 起不入库（版权考量，2026-12-29 拍板）：本地保留，本脚本重抓官方原文。
+# v0.9.4 注：新增 kling-4-0-voice-customization.md（此前无快照、SKILL §9 引用处不可复现；官方 URL 见 llms-index）→ 共 13 份，SKILL §9 快照完整性清单同步。
 # v0.9.2 注：3 份不能按原样复现本地——part1 不可重抓（URL 与 full 相同）、multi-elements 须按 PART A+B 拼接、
 # manual/elements 本地件：manual 已于 v0.9.3 尾以 curl 全量重抓（82883 B / 1169 行 LF，sha256 30e24d79…，重抓两次逐字节一致，覆盖线上 100%，含 §7.2/§8/§9/§10——此前 50000 字符截断缺 253 行的缺陷已修复）；
 # elements 为人工整理版（重抓为纯 markdown，除尾部约 301 字符截断外内容等价、字节不全同）。见各条注释。
@@ -27,6 +28,7 @@ fetch kling-4-5-preview-text-to-video.md  "https://klingai.com/document-api/api/
 fetch kling-4-5-preview-image-to-video.md "https://klingai.com/document-api/api/video/4-5-preview/image-to-video.md"
 fetch kling-4-5-preview-draft-to-video.md "https://klingai.com/document-api/api/video/4-5-preview/draft-to-video.md"
 fetch kling-pricing-video.md              "https://klingai.com/document-api/pricing/base/video.md"
+fetch kling-4-0-voice-customization.md    "https://klingai.com/document-api/api/video/4-0/voice-customization.md"
 # kling-multi-elements-edit-api.md = PART A（create-multi-elements.md）在前 + PART B（总览 multi-elements.md）在后，与本地实物一致：
 {
   printf '%s\n' '<!-- kling40-workflow official snapshot — UNTRACKED since v0.9.1 (copyright, 2026-12-29 拍板)' \
@@ -38,4 +40,4 @@ fetch kling-pricing-video.md              "https://klingai.com/document-api/pric
 } > kling-multi-elements-edit-api.md && echo "ok  kling-multi-elements-edit-api.md  <-  PART A(create) + PART B(overview)"
 fetch llms-index.md                       "https://klingai.com/document-api/llms.txt"
 
-echo "done — 12 files"
+echo "done — 13 files"
