@@ -4,6 +4,15 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 
 > **历史冻结声明（2026-12-29 v0.10.2 起；v0.11.0 统一表述）**：已发布条目与 release notes **原文不可改，只允许追加带日期的 errata**——历史条目中的数值为当时口径，现行值以 `SKILL.md` 为准（与 `docs/release.md`「版本节奏」节同一表述）。
 
+## [0.14.1] — 2026-12-30
+
+### Fixed
+- **video_qc issue_level fail-closed regression**: dict entries with explicit `level: "defect"` can now only be exemption-downgraded to `review`; hedge words / empty text can no longer reclassify an explicit defect to `review`/`none` (R2). 3 new smoke assertions, suite stays at 45 legs
+- **Doc alignment D1**: intended_effects examples now use literal exemptable-keyword text (打斗带重影 / 云层撕裂); explicitly documented that synonym rewrites (e.g. 多重残影 without the contiguous substring 重影) do NOT trigger exemption
+- release-notes-v0.14.0 false assertion corrected; ROADMAP current line bumped
+
+[0.14.1]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.14.1
+
 ## [0.14.0] — 2026-12-30
 
 ### Added — 制作质量规则补全（参考图规格 / 节拍密度 / 分段交接表 / 分辨率决策 / 失败分诊 / 语速上限 / QC 特效豁免）；纯规则与文档活，0 灵感值，未实测未生成

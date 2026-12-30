@@ -1,7 +1,7 @@
 ---
 name: kling40-workflow
 description: "General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals. Forged on the hardest case: multi-character live-action identity anchoring (the flagship doctrine / hardest-case template, not a repo boundary). Built on official docs (fetched 2026-12-28/29), CLI-measured parameters, and one field-test cycle. Draft — field validation in progress."
-version: 0.14.0
+version: 0.14.1
 license: MIT
 compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent
 ---
