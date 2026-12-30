@@ -503,8 +503,11 @@ def issue_level(entry, default, exempt=()):
 
     v0.14.0 豁免规则（exempt= 本次运行豁免集合，来自 intended_effects ∩ EXEMPTABLE_KEYS）：
     条目文字命中的确凿关键词全部属于豁免集合时降级为 review（待复核，仍列出、不计入 FAIL），
-    命中任一不可豁免关键词仍判 defect；对模型回包直接给出 level="defect" 的 dict 条目同样适用
-    这条降级（其 issue 文本提及设计内特效时降 review，文本无关键词且未提及特效时维持 defect）。"""
+    命中任一不可豁免关键词仍判 defect；对模型回包直接给出 level="defect" 的 dict 条目同样
+    只允许豁免降级——其 issue 文本提及设计内特效时降 review，否则维持 defect。
+    v0.14.0 返修（R2 fail-closed 回归）：显式 level="defect" 的条目不得被 hedge 词或空文本
+    改判 review/none——hedge/none 检查只作用于模型未显式判级（或字符串）条目（空 issue 的
+    dict 在 triage 入口已被 is_none_issue 守卫丢弃，函数层保守维持 defect）。"""
     if isinstance(entry, dict):
         lv = str(entry.get("level", "")).strip().lower()
         if lv in ("none", "review"):
@@ -513,18 +516,22 @@ def issue_level(entry, default, exempt=()):
     else:
         lv = ""
         txt = str(entry)
+    low = txt.lower()
+    if lv == "defect":
+        # 显式 defect：只允许豁免降级（hit_hard 全属 exempt → review），其余一律维持 defect
+        hit_hard = [k for k in HARD_DEFECT_KEYS if k in low]
+        if hit_hard:
+            return "review" if all(k in exempt for k in hit_hard) else "defect"
+        if any(k in low for k in exempt):
+            return "review"   # 模型判 defect 但文本只提及设计内特效（无确凿关键词）→ 降为待复核
+        return "defect"       # 维持 defect（hedge 词/空文本不得改判，fail-closed）
     if is_none_issue(txt):
         return "none"
-    low = txt.lower()
     if any(k in low for k in HEDGE_KEYS):
         return "review"
     hit_hard = [k for k in HARD_DEFECT_KEYS if k in low]
     if hit_hard:
         return "review" if all(k in exempt for k in hit_hard) else "defect"
-    if lv == "defect" and any(k in low for k in exempt):
-        return "review"   # 模型判 defect 但文本只提及设计内特效（无确凿关键词）→ 降为待复核
-    if lv == "defect":
-        return "defect"   # 模型判 defect 且文本无确凿关键词、未提及特效 → 维持 defect（fail-closed）
     return default
 
 

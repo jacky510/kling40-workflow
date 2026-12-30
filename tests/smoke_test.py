@@ -379,6 +379,13 @@ def main():
     print("PASS video_qc v0.14.0-c 不可豁免词优先：「重影且多余手」混命中仍判 defect（解剖/黑屏/水印类永不豁免）")
     assert vqc.issue_level({"level": "defect", "issue": "人物重影"}, "review", {"重影"}) == "review", \
         "模型回包直接声明 level=defect 的条目同样适用豁免降级"
+    # v0.14.0 返修（R2 fail-closed 回归）：显式 level=defect 不得被 hedge 词/空文本改判——只允许豁免降级
+    assert vqc.issue_level({"level": "defect", "issue": "疑似重影"}, "review") == "defect", \
+        "显式 defect + hedge 词（疑似）无豁免时必须维持 defect（hedge 检查只作用于未显式判级条目）"
+    assert vqc.issue_level({"level": "defect", "issue": "疑似重影"}, "review", {"重影"}) == "review", \
+        "显式 defect + hedge 词但文本命中豁免词 → 仍按豁免降 review（重影属 EXEMPTABLE_KEYS）"
+    assert vqc.issue_level({"level": "defect", "issue": ""}, "review") == "defect", \
+        "显式 defect + 空 issue 文本维持 defect（空条目由 triage 入口守卫丢弃，函数层保守）"
 
     def _mock_call_effects():
         def _f(key, base_url, model, prompt, images, max_tokens, timeout):
