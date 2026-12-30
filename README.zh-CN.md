@@ -8,7 +8,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.13%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.13.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.14.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
 从一句话创意到一部完成的 Kling 4.0 / Flash 视频。你的 agent 负责跑完全程，你只在四道闸上拍板。
 

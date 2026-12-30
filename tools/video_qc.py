@@ -2,7 +2,8 @@
 # Vendored into kling40-workflow from kling45-workflow @ 25e3086 (v1.2.1), 2026-12-29.
 # 适配说明（kling40）：无代码改动（仅加 provenance 头）；docstring 注释中的上游内部验收卡号已摘除（泄漏门：内部卡号不进被跟踪文件）。docstring 中 qc-demo45.json / examples/zhzhen45 等为上游示例路径（本仓暂无 examples/，待实测产出物策展后再建）；SKILL §6 计划的「画幅 assert」确定性扩展未随本卡实现——留作 v1.0 gate 前置项（见 ROADMAP）。
 # v0.13.0 适配（本仓返修）：docstring 增补 upscale_allowed 语义说明（kling40 内 = 可进入 Step 8/12 推进管线，与 4.5 draft→upscale 升档无关）；qc-verdict 新增语义中立别名 proceed_allowed（与 upscale_allowed 同值）；两处注释的内部验收称呼改「独立验收」（公开文件去内部称呼，泄漏门同源纪律）。
-# 除上述适配点外与上游逐字节一致；上游本体更新时按本 provenance 头重新 diff。
+# v0.14.0 适配：新增 intended_effects / EXEMPTABLE_KEYS（本仓分叉，上游 kling45 冻结未同步）——风格化影片的设计内特效豁免：命中确凿关键词全部属于豁免集合时降级 review（待复核，不计入 FAIL），不可豁免关键词（解剖/黑屏/水印类）优先判 defect。
+# 除上述适配点与下述 v0.14.0 分叉外与上游逐字节一致；上游本体更新时按本 provenance 头重新 diff。
 # ============================================================================
 # -*- coding: utf-8 -*-
 """视频 QC 声明式清单：确定性项自动判，视觉项抽帧 + （可选）GLM 视觉自动判读。
@@ -417,7 +418,10 @@ def validate_declarations(cfg):
 
     此前 prop_timeline 条目缺 name（build_frame_prompt/prompt 行）或 text_window 缺 start/end
     （抽帧采样/提示词构造）会在流程中段裸 KeyError → TOOL ERROR rc=2 但信息只有 'KeyError: name'。
-    现在缺键在此处早失败并指出哪条声明缺哪个键，仍走 main() 的 TOOL ERROR 出口（rc=2、无 traceback）。"""
+    现在缺键在此处早失败并指出哪条声明缺哪个键，仍走 main() 的 TOOL ERROR 出口（rc=2、无 traceback）。
+
+    v0.14.0：intended_effects（设计内特效）必须为字符串列表（可为空/缺省），否则早失败
+    （fail-closed：非列表/含非字符串条目会在 compute_exempt_set 与提示词拼接处产生静默错误行为）。"""
     if not cfg.get("video"):
         raise ValueError("配置缺少必需键 video（视频文件路径）")
     for i, pt in enumerate(cfg.get("prop_timeline", []) or []):
@@ -435,6 +439,14 @@ def validate_declarations(cfg):
         for k in ("start", "end"):
             if isinstance(tw[k], bool) or not isinstance(tw[k], (int, float)):
                 raise ValueError(f"text_window 的 {k} 必须是数字（秒）: {tw!r}")
+    # v0.14.0：intended_effects 必须为字符串列表（缺省/空列表合法；非列表或含非字符串条目早失败）
+    ie = cfg.get("intended_effects")
+    if ie is not None:
+        if not isinstance(ie, list):
+            raise ValueError(f"intended_effects 必须是列表（设计内特效的中文描述）: {ie!r}")
+        for i, t in enumerate(ie):
+            if not isinstance(t, str) or not t.strip():
+                raise ValueError(f"intended_effects[{i}] 必须是非空字符串: {t!r}")
 
 
 def in_window(spec, t):
@@ -455,7 +467,19 @@ def fmt_window(spec):
 
 # 缺陷分诊：defect = 确凿可见（计入总判定）；review = 待复核（列出不计入）；none = 无
 HARD_DEFECT_KEYS = ("多余肢", "多余手", "手指畸形", "面部崩坏", "撕裂", "黑屏", "黑帧", "大面积水印", "六指", "多腿", "重影", "鬼影")
+# v0.14.0：可豁免关键词（风格化影片的设计内特效）——只有这 3 个词可被 intended_effects 豁免；
+# 解剖、黑屏、水印类关键词永远不可豁免（人物结构错误与可用性缺陷不因「设计内」而放行）。
+EXEMPTABLE_KEYS = ("撕裂", "重影", "鬼影")
 HEDGE_KEYS = ("疑似", "需复核", "建议", "可能", "待确认", "需确认", "需核对", "不确定", "看不清")
+
+
+def compute_exempt_set(cfg):
+    """v0.14.0：由配置 intended_effects（设计内特效的中文描述列表）计算本次运行的豁免集合——
+    EXEMPTABLE_KEYS 中出现在任何一条 intended_effects 文本里的关键词加入豁免集合。
+    不可豁免关键词即使写进 intended_effects 也不会进入豁免集合（fail-closed）。"""
+    effects = cfg.get("intended_effects") or []
+    texts = [str(t) for t in effects]
+    return {k for k in EXEMPTABLE_KEYS if any(k in t for t in texts)}
 
 
 def _vision_list(v, dicts_only=False):
@@ -474,22 +498,33 @@ def is_none_issue(s):
     return (not s) or s.startswith("none") or s in ("无", "[]", "nan")
 
 
-def issue_level(entry, default):
-    """缺陷条目分诊：dict 带 level 用之（none/review/defect）；纯字符串按关键词推断，推断不出用 default。"""
+def issue_level(entry, default, exempt=()):
+    """缺陷条目分诊：dict 带 level 用之（none/review/defect）；纯字符串按关键词推断，推断不出用 default。
+
+    v0.14.0 豁免规则（exempt= 本次运行豁免集合，来自 intended_effects ∩ EXEMPTABLE_KEYS）：
+    条目文字命中的确凿关键词全部属于豁免集合时降级为 review（待复核，仍列出、不计入 FAIL），
+    命中任一不可豁免关键词仍判 defect；对模型回包直接给出 level="defect" 的 dict 条目同样适用
+    这条降级（其 issue 文本提及设计内特效时降 review，文本无关键词且未提及特效时维持 defect）。"""
     if isinstance(entry, dict):
         lv = str(entry.get("level", "")).strip().lower()
-        if lv in ("none", "review", "defect"):
+        if lv in ("none", "review"):
             return lv
         txt = str(entry.get("issue", ""))
     else:
+        lv = ""
         txt = str(entry)
     if is_none_issue(txt):
         return "none"
     low = txt.lower()
     if any(k in low for k in HEDGE_KEYS):
         return "review"
-    if any(k in low for k in HARD_DEFECT_KEYS):
-        return "defect"
+    hit_hard = [k for k in HARD_DEFECT_KEYS if k in low]
+    if hit_hard:
+        return "review" if all(k in exempt for k in hit_hard) else "defect"
+    if lv == "defect" and any(k in low for k in exempt):
+        return "review"   # 模型判 defect 但文本只提及设计内特效（无确凿关键词）→ 降为待复核
+    if lv == "defect":
+        return "defect"   # 模型判 defect 且文本无确凿关键词、未提及特效 → 维持 defect（fail-closed）
     return default
 
 
@@ -543,6 +578,10 @@ def build_frame_prompt(cfg, t, path):
         "背对镜头、被遮挡、出画而无法确认——不可见≠不存在，这种情况答 NA 而不是 FAIL。UNKNOWN=画面看不清。",
         "请用中文回答所有 verdict 与 issue 描述（确凿缺陷关键词按中文匹配，英文缺陷描述不进关键词匹配）。",
     ]
+    _effects = cfg.get("intended_effects") or []
+    if _effects:
+        rules.append("- 以下为设计内特效，出现时不算缺陷：" + "、".join(str(t) for t in _effects)
+                     + "；但如果它们出现在人物面部或肢体上造成结构错误，仍按缺陷报告。")
     for it in items:
         if it["kind"] == "presence":
             want = "应当在画面中" if it["expect"] == "present" else "不应当出现"
@@ -595,6 +634,10 @@ def build_tile_prompt(cfg, times):
             continue
         rules.append(f"- 陈述「{spec['text']}」{fmt_window(spec)}：只在该时段对应的帧之间判断是否成立，"
                      f"写入 drift（level=none 表示成立或不适用）。")
+    _effects = cfg.get("intended_effects") or []
+    if _effects:
+        rules.append("- 以下为设计内特效，出现时不算缺陷：" + "、".join(str(t) for t in _effects)
+                     + "；但如果它们出现在人物面部或肢体上造成结构错误，仍按缺陷报告。")
     return "\n".join(rules)
 
 
@@ -676,12 +719,17 @@ def run_auto_vision(cfg, frames, tiles, key, base_url, model, workers, max_side,
     content_end = cfg.get("content_end")
 
     # 缺陷分诊：defect 计入总判定；review 只列出不计入；片尾卡帧（t ≥ content_end）一律降为 review
+    # v0.14.0：豁免集合来自配置 intended_effects ∩ EXEMPTABLE_KEYS——命中豁免词的条目降级 review（仍列出，不计入 FAIL）
+    _exempt = compute_exempt_set(cfg)
+    if _exempt:
+        print("  [vision] intended_effects 豁免关键词: " + "、".join(sorted(_exempt))
+              + "（命中项降级待复核，不可豁免词优先判 defect）")
     defects, review = [], []
 
     def triage(x, prefix, r, default):
         if is_none_issue(x.get("issue") if isinstance(x, dict) else x):
             return
-        lv = issue_level(x, default)
+        lv = issue_level(x, default, _exempt)
         if lv == "none":
             return
         tail = entry_is_tail(x, r["t"], content_end)

@@ -1,7 +1,7 @@
 ---
 name: kling40-workflow
 description: "General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals. Forged on the hardest case: multi-character live-action identity anchoring (the flagship doctrine / hardest-case template, not a repo boundary). Built on official docs (fetched 2026-12-28/29), CLI-measured parameters, and one field-test cycle. Draft — field validation in progress."
-version: 0.13.0
+version: 0.14.0
 license: MIT
 compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent
 ---
@@ -134,19 +134,71 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 > **背景音乐一律后期**：本管线不做音乐生成。**歌舞剧边界（写死）**：凡需**生成音乐**、或需**唱歌对口型**的内容不在范围内——无舞蹈的 MV、对口型唱歌均含在内（排除）；舞蹈编排本身若无音乐生成/对口型需求，不构成排除理由（配乐一律后期）。**§3 版权学说只约束第三方 IP**——自有商标展示合法且必要。
 
 1. **Project setup**: region check (`kling who_am_i` — klingai.com vs kling.ai never mix); budget cap; user approval. The **price probe does NOT run here** — it executes at Step 6 entry, after Gate B, once refs and the shot plan are final (§1 iron rule).
-2. **Script**: co-developed with user; compile literary script + prop/costume timeline + dialogue-action order table (templates vendored in-repo, §6). Speech budget: native dialogue ≈4.4 chars/s Chinese [FIELD on 4.5]; if it doesn't fit, shorten the line. **Gate A: user reviews line by line.**
-3. **Art bible & references**: one frontal定妆照 per character — **正面必配，侧面可选升级（2 张/人；5 人即满 10 张参考图上限）**（frontal-only carried identity fine [FIELD on 4.5; UNVERIFIED on 4.0]; the side-view upgrade is [EXT] community practice, §5.1 rule 1）; write the per-character identity binding block; seating/spatial map (who faces whom across the table — enables side-profile two-shots; 按 §4 类型适配表——单人/空镜/产品等类型免或改产品位图); world-constant block (room, lighting, palette).
-4. **Storyboard**: timestamped beats in the official seven-section format (see §5); each beat = one primary action + one identity anchor + camera start/settle. **CLI 路径的分段边界 = 硬切**：分镜阶段就把每个切点定在分段边界上（CLI omni_ref_video 无首/尾帧槽位，段间无法抽帧接力——见 Step 12；尾帧抽帧接力仅适用 API 路径）。Tools: 本仓 `tools/storyboard_svg.py`（vendored from kling45-workflow @ 25e3086）。
+2. **Script**: co-developed with user; compile literary script + prop/costume timeline + dialogue-action order table (templates vendored in-repo, §6). Speech budget: native dialogue ≈4.4 chars/s Chinese [FIELD on 4.5]; 4.0 语速未实测，v1.0 门 10s 步顺带测量原生对白的实际时长并回填。If it doesn't fit, shorten the line. **Gate A: user reviews line by line.**
+3. **Art bible & references**: one frontal定妆照 per character — **正面必配，侧面可选升级（2 张/人；5 人即满 10 张参考图上限）**（frontal-only carried identity fine [FIELD on 4.5; UNVERIFIED on 4.0]; the side-view upgrade is [EXT] community practice, §5.1 rule 1）;
+   - **参考图规格（Reference image spec）[EXT 社区实践 + 推断；4.0 未实测——v1.0 门后按实测回填]**：每张参考图在 Gate B 前逐项自检，不合格的重新拍摄或重新生成，不要带病上传：
+     1. **一图一主体**：画面里只有这一个锚定对象，背景中不能有其他人脸或其他产品（与 §5.1 rule 1「禁用合影」同源）；
+     2. **背景**：纯色或简洁的中性背景，不要有和成片场景冲突的环境元素（场景型锚定素材除外）；
+     3. **布光**：均匀柔光，面部或主体没有强阴影、强逆光或色光污染；
+     4. **无遮挡**：人脸不戴墨镜、口罩，头发不遮眼，没有手部遮挡（角色正典明确要求的配饰除外）；产品要把 logo 或标识面朝向镜头；
+     5. **主体占比**：人脸（或产品主体）占画面高度 ≥1/3（暂定值）；
+     6. **清晰度**：对焦清晰，没有运动模糊和压缩块；图片尺寸和格式按 CLI/API 的官方限制执行，**以官方快照为准，不在本条另写数字**；
+     7. **服装和状态与成片一致**：参考图里的服装、发型、妆容、产品包装状态，必须和成片开场状态一致；成片中途发生变化的，按 prop-timeline 状态变体处理，**不靠参考图兜底**；
+     8. **同片风格一致**：同一部片的全部参考图，色温、光质和画风（写实/风格化）保持一致，不要写实照和插画混用（推断：风格不统一容易导致角色之间画风不一致）。
+
+     Gate B 审参考图时，按上面 8 项逐条打勾，结果写进 Gate B 记录。**本规格只作为准备素材时的检查清单，不改变 v1.0 验收门的评分标准**（v1.0 门的参数与预算已冻结：720p 主跑、1,490 不变）。
+
+     write the per-character identity binding block; seating/spatial map (who faces whom across the table — enables side-profile two-shots; 按 §4 类型适配表——单人/空镜/产品等类型免或改产品位图); world-constant block (room, lighting, palette).
+4. **Storyboard**: timestamped beats in the official seven-section format (see §5); each beat = one primary action + one identity anchor + camera start/settle.
+   - **节拍密度（Beat density）[EXT pika.art 等社区实践 + 推断；4.0 暂定值，v1.0 门后回填]**：
+     - 每拍最短 **3s**（暂定值）。两个关键动作之间留 **1–2s 余量**（社区普遍观察：模型容易让关键事件提前约 1s 发生，同时拉长准备动作）；
+     - 每 10s 最多 **3 拍**（暂定值）；30s 单镜最多 **8 拍**（暂定值）；
+     - 同一拍内不能叠加「主要动作 + 运镜变化 + 台词」三者；有台词的拍，动作和运镜从简；
+     - 超出密度上限时，**删节拍或拆分镜头**，不要靠压缩每拍时长去塞。
+   - **分段交接表（Segment handoff table）——CLI 路径硬切边界的必填项**：每个分段边界（硬切点）在分镜阶段填写一行，Gate A 和分镜审核时逐行核对；下一段 prompt 中的对应描述**逐字照抄**表内文字：
+
+     | 边界 | 光线方向/色温 | 各主体服装与状态 | 道具位置与持有人 | 站位/座次 | 时间与天气 | 景别衔接 |
+     |---|---|---|---|---|---|---|
+     | S1→S2 | | | | | | |
+
+     规则：状态变化（湿了、破损、换装、受伤）永不重置，与 prop-timeline 状态变体表保持同一口径；景别衔接避免同景别、同角度的硬切（容易出现跳切感）[EXT 剪辑通识]。模板见 §6 `templates/segment-handoff-template.md`（EN + zh）。
+
+   **CLI 路径的分段边界 = 硬切**：分镜阶段就把每个切点定在分段边界上（CLI omni_ref_video 无首/尾帧槽位，段间无法抽帧接力——见 Step 12；尾帧抽帧接力仅适用 API 路径）。Tools: 本仓 `tools/storyboard_svg.py`（vendored from kling45-workflow @ 25e3086）。
 5. **Inputs & frames**: reference images uploaded via CLI auto-upload; first frame optional (omit it in Omni-Ref mode unless you need a pinned opening composition — omitting avoids aspect-ratio inheritance accidents [FIELD on 4.5: a 1:1 first-frame board silently forced 640×640 output; the source is the first frame, not the per-character reference images]); tail frame: recommend pinning an end-state anchor for the 30s single-take case (drift-reduction benefit [UNVERIFIED]). **Tail-frame wiring [MEAS 12-29 + DOC omni-api]**: CLI omni_ref_video has NO first/tail-frame slot — multi-character + tail frame can only go through the API omni endpoint (contents: last_frame + all refer_image; image-type ordering first_frame first / last_frame last [DOC omni-api L136]); mixing semantics [UNVERIFIED — probe before relying]. **Gate B: user reviews refs/frames.**
-6. **Generation** — **price probe first** (this is where §1's iron rule executes): shortest task (3s) on the exact model/resolution/ref-count, read `creditsConsumed`, compute the full budget, then submit. Explicit `--resolution 720p --duration N --aspect_ratio <按交付规格>`——按交付规格显式传画幅（竖屏 9:16/信息流均合法，never rely on defaults); prompt = official seven-section format + per-character identity locks + per-beat anchors + voice table（按 §4 类型适配表——Flash 无 voice 面，整段降级为提示词音色描述，见 F3）+ guard line; declare shot structure honestly (multi-shot with hard cuts: the `prefer_multi_shots` parameter exists and defaults to true [MEAS — 仅参数存在与默认值]; that hard cuts come out fine in practice is [UNVERIFIED] until the v1.0 gate runs).
+6. **Generation** — **price probe first** (this is where §1's iron rule executes): shortest task (3s) on the exact model/resolution/ref-count, read `creditsConsumed`, compute the full budget, then submit. Explicit `--resolution 720p --duration N --aspect_ratio <按交付规格>`——按交付规格显式传画幅（竖屏 9:16/信息流均合法，never rely on defaults);
+   - **分辨率决策（Resolution rule）[推断 + EXT dev.to 社区观察「720p 小脸易蜡化」；4.0 未实测]**：默认 720p（预算口径）。满足以下任一条件时，**向用户报价并建议改用 1080p**（4.0 的 1080p 单价是 720p 的 1.5 倍，见 §1），由用户决定：
+     1. 有对白的人物镜头，人脸高度 < 画面高度 1/6（暂定值）；
+     2. 群像镜头（同框锚定人物 ≥3），并且身份可辨识度是交付要求；
+     3. 交付规格要求 1080p 及以上（比赛、大屏）。
+
+     Flash 只能输出 720p（F2）：命中上面任一条件时，按 §0 路由改用 4.0。
+     **v1.0 验收门不受本条影响**：主跑固定 720p，预算仍为 1,490。
+
+   prompt = official seven-section format + per-character identity locks + per-beat anchors + voice table（按 §4 类型适配表——Flash 无 voice 面，整段降级为提示词音色描述，见 F3）+ guard line; declare shot structure honestly (multi-shot with hard cuts: the `prefer_multi_shots` parameter exists and defaults to true [MEAS — 仅参数存在与默认值]; that hard cuts come out fine in practice is [UNVERIFIED] until the v1.0 gate runs).
 6b. **Copyright settlement — 紧跟每次生成**: 每条成片落地即跑输出端版权检查（§3）——PASS → 进 QC；SENSITIVE 拒 → file feedback、记录损失，并在**重跑原样（全额计费）/ 按 §3 改写 / 弱化 IP 标记**三者中**与用户**共同决策，绝不单独拍板。**Path A / Path B 修复任务同样过输出扫描**——修复片是新输出，会重新触发抽签。
-7. **QC — this step IS Gate D**: three layers — deterministic (duration/resolution via ffprobe), AI-vision sampled frames (1fps grid), **and a mandatory human full-watch** (sampled grids missed in-motion drift [FIELD on 4.5]). Aspect check is part of deterministic QC [FIELD: square-output accident]. Tool: 本仓 `tools/video_qc.py`（vendored from kling45-workflow @ 25e3086；确定性项自动判 + 视觉抽帧 AI 判读或人工 + 人工全片观看不可省）。**语义说明（v0.13.0 写死）**：kling40 内 video_qc 判定字段 `upscale_allowed` = 「QC 通过、可进入 Step 8/12 推进管线」，**与 4.5 Preview 的 draft→upscale 升档毫无关系**（4.0 无草稿→升档管线，见 §0）；语义中立别名 `proceed_allowed`（同值）已并入 qc-verdict 输出，两者任读皆可。
+7. **QC — this step IS Gate D**: three layers — deterministic (duration/resolution via ffprobe), AI-vision sampled frames (1fps grid), **and a mandatory human full-watch** (sampled grids missed in-motion drift [FIELD on 4.5]). Aspect check is part of deterministic QC [FIELD: square-output accident]. Tool: 本仓 `tools/video_qc.py`（vendored from kling45-workflow @ 25e3086；确定性项自动判 + 视觉抽帧 AI 判读或人工 + 人工全片观看不可省）。**语义说明（v0.13.0 写死）**：kling40 内 video_qc 判定字段 `upscale_allowed` = 「QC 通过、可进入 Step 8/12 推进管线」，**与 4.5 Preview 的 draft→upscale 升档毫无关系**（4.0 无草稿→升档管线，见 §0）；语义中立别名 `proceed_allowed`（同值）已并入 qc-verdict 输出，两者任读皆可。**风格化/特效类项目（v0.14.0）**：在 QC 配置中声明 `intended_effects`（设计内特效的中文描述列表，如「多重残影」「云层撕裂」）；豁免只把命中项降级为待复核（review），**不等于放行**，人工全片观看仍不可省。
 8. **Drift repair via video editing** (Path A duration: the omni edit docs state **no explicit length cap** — "4.0 全时长可修" is **[UNVERIFIED]**, probe before relying; Flash only 3–20s [DOC manual §5.1] — see F4): for a delivered-but-drifted clip, two documented paths:
    - **Path A — omni edit pass** [DOC manual L582 多角色替换示例 + L116 omni 接口明令]: prompt `编辑 @视频1，将视频中的人物分别替换为 @图片1/@图片2/…，保持原视频的动作、构图和镜头运动，其余保持不变` (base_video = the drifted clip + refer_image = 定妆照, via the omni endpoint — Rule 0 wiring applies here too). **Cost reality [DOC pricing-video L59-60]: a generation task carrying a 待编辑视频 bills at the input-video formula ×2 — 4.0 720p ¥0.6/s × output×2 = 6 积分/5s, i.e. 20% MORE than regenerating the same 5s clip fresh (5 积分). Editing is NOT automatically cheaper.** CLI 灵感值 cost [UNVERIFIED]. CLI 槽位：`--video=video_1..5`（按 CLI 实时声明 2026-12-29 `--help`）；CLI 侧 `video_1..5` 与 API 语义 base_video（待编辑视频）/ feature_video（特征参考视频）的对应关系 [UNVERIFIED]。修复任务同样过输出版权扫描（Step 6b）。
    - **Path B — dedicated multimodal editing endpoint** `POST /v1/videos/multi-elements` [DOC multi-elements API, fetched 2026-12-29; pricing row 多模态视频编辑 = 3积分/5s@720p · 5积分/5s@1080p, billed per 5s of output]: genuinely cheaper than fresh 720p (−40%), but constrained — 5s/10s output only (input video must be 2–5s or 7–10s), `edit_mode` addition/swap/removal with **image_list caps split by operation [DOC multi-elements 快照 image_list 限制段原文——锚点短句「增加视频元素时 1–2 张；编辑视频元素时仅 1 张」，不依赖行号]：增加视频元素时 1–2 张；编辑（swap/removal）视频元素时仅 1 张**, prompt ≤2500 chars in `<<<video_1>>>`/`<<<image_1>>>` syntax, requires init-selection + selection-marking round-trips. Viability for a 5-character identity repair [UNVERIFIED — the edit-mode 1-image cap means a full multi-character repair needs multiple sequential tasks; probe before relying].
+   **失败分诊表（Failure triage）**：Gate D 不通过时，先按下表分诊，再决定花钱的方式。每类最多重试 1 次，**连续两次失败就停**，交给用户决定（沿用 kling45 的「两次失败即停」规则）：
+
+   | 缺陷类型 | 首选处理 | 备选 | 不要做 |
+   |---|---|---|---|
+   | 身份漂移，动作和站位正常 | Step 8 Path A/B 编辑修复 | 重新生成该段 | 整片重跑 |
+   | 多出人或主体缺失 | 强化主体锁和逐拍锚定后重新生成 | 检查 Rule 0 接线 | 只靠编辑修复 |
+   | 肢体或解剖崩坏 | 重新生成（这一拍动作改简单） | 后期裁切或用特写遮挡 | 走编辑修复 |
+   | 切点位置不对或出现多余硬切 | 核对分镜声明和 `prefer_multi_shots` 后重新生成 | 后期在切点处剪辑 | — |
+   | 口型错位 > 1.2s | 回分镜缩短台词（Step 10 第三档） | — | 只做变速 |
+   | 口型错位 0.5–1.2s | Step 10 软修 | 截尾冻结 | — |
+   | 画面出现乱码字 | 后期遮盖或裁切 | 补写 GUARD 禁文字后重新生成 | — |
+   | 风格或色调漂移 | 强化世界常量块后重新生成 | 后期调色统一 | — |
+   | 版权扫描拒绝 | 走 Step 6b 三选一，与用户共同决策 | — | 擅自改写 |
+
+   分诊结论和每笔花费写进 QC 记录；修复后的片段必须完整重过 Gate D（与本节原有规则一致）。
+
    **Designated repair for "identity drifted but motion/blocking is good"** — the exact failure of our first 4.5 demo. **A repaired segment must re-pass Gate D in full (deterministic checks + sampled frames + human full-watch of the repaired clip) before it enters assembly.** [DOC capability; FIELD result pending — validate on first use.]
 9. *(槽位保留防重编号——内容已挪 Step 6b，见 `docs/release.md` 版本规则：重编号步骤 → 次版本号 +0.1)* Copyright settlement 现于每次生成后立即执行（Step 6b），Path A/B 修复输出同样覆盖。
-10. **Sound**: native dialogue first (lip-sync included); voice_ids via Open-Platform API for fixed per-character voices [DOC] (CLI-only projects: voice description text + accept native rendering; TTS re-record per disliked line via MiniMax as fallback). Audio drift three tiers: ≤0.5s pass / 0.5–1.2s soft-fix (tempo ≤1.30× [FIELD on 4.5] → tail freeze → shorten line) / >1.2s back to storyboard. **无对白分支（v0.11.0，按 §4 类型适配表）**：空镜/产品片等无台词内容跳过 voice table（不启用对白/音色面），改在 prompt 内做**环境声声明**（ambient sound：环境底 + 分段音效 + 无音乐声明，参照 §5 官方扩展段 AUDIO）；音画三档仅适用于含对白内容。
+10. **Sound**: native dialogue first (lip-sync included); voice_ids via Open-Platform API for fixed per-character voices [DOC] (CLI-only projects: voice description text + accept native rendering; TTS re-record per disliked line via MiniMax as fallback). Audio drift three tiers: ≤0.5s pass / 0.5–1.2s soft-fix (tempo **≤1.15×**, 暂定值 [推断：对白加速超过约 1.15 倍容易被听出；4.5 上曾用过 1.30×，属于能用但已经可闻的上限] → tail freeze → shorten line) / >1.2s back to storyboard. **无对白分支（v0.11.0，按 §4 类型适配表）**：空镜/产品片等无台词内容跳过 voice table（不启用对白/音色面），改在 prompt 内做**环境声声明**（ambient sound：环境底 + 分段音效 + 无音乐声明，参照 §5 官方扩展段 AUDIO）；音画三档仅适用于含对白内容。
 11. **Post**: titles/subtitles overlaid in post (本仓 `tools/title_overlay.py`、`tools/assemble_final.py`——vendored from kling45-workflow @ 25e3086); 4.0 can also render proper on-screen text [DOC case 8] — prefer post overlay for control, reserve in-generation text for diegetic signs (see the GUARD LINE "no text" priority note in §5). **配乐与音乐授权确认落本步**——背景音乐一律后期（§4 类型适配表），后期落配乐时同步确认音乐素材授权。
 12. **Assembly**: chain segments ≤30s (4.0 limit). **CLI 路径：分段边界 = 硬切**——CLI omni_ref_video 无尾帧槽位（无可抽的尾帧）也无首帧槽位（无可钉的接力首帧），段间连续性靠分镜设计（Step 4 已把切点定在分段边界），不靠抽帧接力；每段重新绑定 image_1..N。**尾帧抽帧接力仅适用 API 路径**：API 侧 first_frame = 上一段末帧 + ALL refer_image 重新附上（identity references never carry over by themselves）。API 路径接力工具：本仓 `tools/segment_chain.py`（vendored from kling45-workflow @ 25e3086，已按本节口径改写而非照抄——CLI 路径不适用，仅 API 接力）。Concat 前归一化几何（1px mismatch breaks concat）；Flash chaining [UNVERIFIED]. Walking image_to_video for a continuation drops every identity reference (Rule 0). Final QC; **Gate C: final review**.
 
@@ -313,6 +365,7 @@ Cross-model comparison of practitioner playbooks (Molyin / fal.ai / lumalabs / t
 - `templates/prop-timeline-template.md` — prop/costume state table, compiled before storyboarding (EN + zh).
 - `templates/dialogue-action-template.md` — dialogue-action order table (EN + zh).
 - `templates/world-bible-template.md` — world bible (EN + zh); **kling40 extension**: a dedicated "subject anchoring for non-character subjects" section (products / scenes / non-human characters), template-ized from the §4 type adaptation table.
+- `templates/segment-handoff-template.md` — segment handoff table for CLI-path hard-cut boundaries (EN + zh); **kling40 extension**: v0.14.0, filled per segment boundary at storyboarding (Step 4), checked line-by-line at Gate A.
 - Identity binding block (new, 4.0-specific): one line per character, kept verbatim across every generation of the project.
 
 ## 7. Tools

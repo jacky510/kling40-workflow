@@ -357,6 +357,61 @@ def main():
     vqc.call_vision_with_retry = _real_call
     print("PASS video_qc v1.1.5 semantics (all-NA / UNKNOWN / 存疑 -> INCOMPLETE; tile missing key & score=11 -> INCOMPLETE; summary-missing tolerated; pure PASS -> PASS)")
 
+    # v0.14.0 intended_effects 豁免语义（零外呼零积分）：单测 + mock 管线（顶层不因豁免项 FAIL）
+    # 注意：豁免按子串字面包含判定——「多重残影」不含连续子串「重影」（残≠重），
+    # 卡面示例配置 ["多重残影"] 不会豁免「重影」；配置文本必须字面写出豁免词（如实上报卡作者）。
+    assert vqc.compute_exempt_set({}) == set()
+    assert vqc.compute_exempt_set({"intended_effects": ["云层撕裂"]}) == {"撕裂"}
+    assert vqc.compute_exempt_set({"intended_effects": ["多重残影"]}) == set(), \
+        "「多重残影」不含字面子串「重影」——按实现口径不豁免（子串字面包含纪律）"
+    assert vqc.compute_exempt_set({"intended_effects": ["打斗带重影", "云层撕裂"]}) == {"重影", "撕裂"}
+    assert vqc.compute_exempt_set({"intended_effects": ["多余手指畸形的搞笑镜头"]}) == set(), \
+        "不可豁免关键词（解剖类）即使写进 intended_effects 也不得进入豁免集合"
+    assert vqc.issue_level("人物重影", "review") == "defect", \
+        "回归保护：不配置 intended_effects 时「人物重影」必须是 defect"
+    assert vqc.issue_level("人物重影", "review", {"重影"}) == "review", \
+        "配置豁免后「人物重影」降级为 review（待复核，不计入 FAIL）"
+    assert vqc.issue_level("重影且多余手", "review", {"重影"}) == "defect", \
+        "不可豁免关键词优先：「重影且多余手」同时命中豁免词与解剖词，必须维持 defect"
+    assert vqc.issue_level({"level": "defect", "issue": "人物重影"}, "review", {"重影"}) == "review", \
+        "模型回包直接声明 level=defect 的条目同样适用豁免降级"
+
+    def _mock_call_effects():
+        def _f(key, base_url, model, prompt, images, max_tokens, timeout):
+            if "横向拼图" in prompt:
+                txt = json.dumps({"continuity": [], "drift": [], "defects": [],
+                                  "score": 9, "summary": "mock tile"})
+            else:
+                txt = json.dumps({"frame": "0.5s",
+                                  "items": [{"id": "extra:1", "verdict": "PASS", "note": "mock"}],
+                                  "defects": [{"level": "defect", "issue": "人物重影"}],
+                                  "continuity": [], "drift": [],
+                                  "score": 9, "summary": "mock frame"})
+            info = {"finish_reason": "stop", "prompt_tokens": 10, "completion_tokens": 20,
+                    "reasoning_tokens": 0, "content_len": len(txt), "length_retried": False,
+                    "transport_retries": 0, "max_tokens": max_tokens, "max_tokens_final": max_tokens}
+            return txt, None, info
+        return _f
+
+    odv = os.path.join(tmp, "qc-effects")
+    qcfgv = os.path.join(tmp, "qc-effects.json")
+    json.dump({"video": tvid, "outdir": odv, "intended_effects": ["打斗带重影"],
+               "expect": {"duration": [3.0, 4.0]}, "sample_times": [0.5],
+               "extra_checks": ["画面中有角色"]},
+              open(qcfgv, "w", encoding="utf-8"))
+    vqc.call_vision_with_retry = _mock_call_effects()
+    rc = vqc.main(qcfgv, _qc_args(qcfgv, True))
+    vdx = json.load(open(os.path.join(odv, "qc-verdict.json"), encoding="utf-8"))
+    assert rc == 0 and vdx["status"] == "PASS" and vdx["vision"] == "PASS", \
+        f"intended_effects 豁免：顶层不因设计内特效 FAIL（rc={rc}）{vdx}"
+    repv = json.load(open(os.path.join(odv, "qc-vision-report.json"), encoding="utf-8"))
+    assert "人物重影" in json.dumps(repv.get("review"), ensure_ascii=False), \
+        f"豁免项应落在 review 列表: {json.dumps(repv.get('review'), ensure_ascii=False)[:300]}"
+    assert "人物重影" not in json.dumps(repv.get("defects"), ensure_ascii=False), \
+        f"豁免项不得落在 defects 列表: {json.dumps(repv.get('defects'), ensure_ascii=False)[:300]}"
+    vqc.call_vision_with_retry = _real_call
+    print("PASS video_qc v0.14.0 intended_effects (no-config->defect 回归; exempt->review 顶层不 FAIL; 非可豁免词优先 defect)")
+
     # ffprobe 失败分支（v1.1.3）：素材缺失/损坏 → 友好报错（含路径）+ 退出码 2，禁止裸 traceback
     qcfg5 = os.path.join(tmp, "qc5.json")
     json.dump({"video": os.path.join(tmp, "missing.mp4"), "outdir": os.path.join(tmp, "qc5"),
