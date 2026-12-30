@@ -2,7 +2,7 @@
 
 # ROADMAP
 
-Status: v0.14.0 — theory framework complete (self-contained repo); field validation pending.
+Status: v0.14.1 — theory framework complete (self-contained repo); field validation pending.
 
 ## Done
 
