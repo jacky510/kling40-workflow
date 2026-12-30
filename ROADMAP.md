@@ -2,17 +2,18 @@
 
 # ROADMAP
 
-Status: v0.12.1 — theory framework complete (self-contained repo); field validation pending.
+Status: v0.13.0 — theory framework complete (self-contained repo); field validation pending.
 
 ## Done
 
-- **v0.9 → v0.10.3 — six external-review cycles closed**: pipeline doctrine (12 stages + Step 6b, 4 gates), genre adaptation table, evidence-tier labels, history-freeze governance (released notes immutable — dated errata only; `SKILL.md` is the single current-caliber source), `fetch.sh` disk-safety (temp-dir download, dual hash, HTML-fallback-page detection, atomic `--apply`), §5 template parameterization (subject/asset typing, per-shot anchor sentence templates).
-- **v0.11.0 — positioning throughout §5**: one reference per subject/asset (人物=定妆照 / 产品=包装图 / 场景=环境图 / 非人主体=多角度参考照); seat-map & anti-feature-mixing rules triggered by **subject count ≥2** (not by genre); no-dialogue branch with ambient-sound declaration; probe double-confirmation downgrade (at most 6 paid submissions).
-- **v0.12.0 — repo self-containment**: five production tools vendored from kling45-workflow @ 25e3086 (each file carries a provenance header + per-file adaptation notes; `segment_chain.py` **rewritten to the Step 12 doctrine** — CLI hard-cut segment boundaries, tail-frame chaining API-only); six templates vendored (world bible extended with **non-character-subject anchoring fields** — products / scenes / non-human characters, per the §4 type adaptation table); OFL fonts vendored (`fonts/`); smoke suite adapted and green locally (42 legs); MIT `LICENSE`; bilingual ROADMAP (this file).
+- **v0.9 → v0.10.3 — six external-review cycles closed**: pipeline doctrine (12 stages + Step 6b, 4 gates), genre adaptation table, evidence-tier labels, history-freeze governance (released notes immutable — dated errata only; `SKILL.md` is the single current-caliber source).
+- **v0.11.0 — positioning throughout §5 + fetch.sh disk-safety**: one reference per subject/asset (人物=定妆照 / 产品=包装图 / 场景=环境图 / 非人主体=多角度参考照); seat-map & anti-feature-mixing rules triggered by **subject count ≥2** (not by genre); no-dialogue branch with ambient-sound declaration; probe double-confirmation downgrade (at most 6 paid submissions); `fetch.sh` disk-safety (temp-dir download, dual hash, HTML-fallback-page detection, atomic `--apply`) + §5 template parameterization (subject/asset typing, per-shot anchor sentence templates).
+- **v0.12.x — repo self-containment + honest README**: five production tools vendored from kling45-workflow @ 25e3086 (each file carries a provenance header + per-file adaptation notes; `segment_chain.py` **rewritten to the Step 12 doctrine** — CLI hard-cut segment boundaries, tail-frame chaining API-only); six templates vendored (world bible extended with **non-character-subject anchoring fields**); OFL fonts vendored (`fonts/`); smoke suite adapted and green locally (42 legs); MIT `LICENSE`; bilingual ROADMAP (this file); bilingual README rewritten to the sibling-repo six-element standard with the honest status framing.
+- **v0.13.0 — eighth external-review round closed**: `fetch.sh` third-party usability (part1 absence downgraded to a warning; derived/curated files kept **only when they already exist** — fresh clones now receive all 12 files; `--apply` TOCTOU hash check; header-only HTML scan; timestamped manifest history); AGENTS.md dual-path opening (use-the-repo vs change-the-repo) with env/test/artifact sections; internal-only terms removed from public files; MCP recommendation corrected to [UNVERIFIED]; `upscale_allowed` semantics documented + neutral alias `proceed_allowed`; §5 parameterization completed (subject/asset wording, optional +DIALOGUE, typed IDENTITY RE-ANCHORS line, 主体锁 unification, "同类锚定素材 ≥2" trigger); `tools/selfcheck.sh` — one command for all mechanical pre-commit checks (smoke + leak grep + mirror-checklist self-check).
 
 ## Current
 
-- v0.12.0: the repo no longer depends on a sibling checkout at runtime. Quality remains **draft** — the flagship doctrine (multi-character identity anchoring) is extrapolated from one 4.5 Preview field cycle; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested].
+- v0.13.0: the repo no longer depends on a sibling checkout at runtime; all mechanical pre-commit checks are one command (`tools/selfcheck.sh`). Quality remains **draft** — the flagship doctrine (multi-character identity anchoring) is extrapolated from one 4.5 Preview field cycle; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested].
 
 ## Next
 

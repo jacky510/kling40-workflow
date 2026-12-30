@@ -2,13 +2,13 @@
 
 **把任意编码 agent，变成一位 Kling 4.0 / 4.0 Flash 视频导演。** 通用型设计——除歌舞剧外全类型适用——并以最难场景淬炼成型：多人真人身份锚定，漂移杀手。
 
-> 一条面向 AI agent 的视频制作工作流：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。**文档面经过实战检验**（对照官方在线文档实测、哈希校验快照、42 腿零积分冒烟套件）；**多人学说尚待实测验证**（已写死的 v1.0 验收门，预算 1,490 灵感值——见[端到端验证](#端到端验证)）。
+> 一条面向 AI agent 的视频制作工作流：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。**文档面经八轮外审加固（audited / review-hardened）**（对照官方在线文档实测、哈希校验快照、42 腿零积分冒烟套件）；**多人学说尚待实测验证**（已写死的 v1.0 验收门，预算 1,490 灵感值——见[端到端验证](#端到端验证)）。
 
 [English](README.md) | 简体中文
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.12%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.13%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.12.1" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.13.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
 从一句话创意到一部完成的 Kling 4.0 / Flash 视频。你的 agent 负责跑完全程，你只在四道闸上拍板。
 
@@ -31,7 +31,7 @@ Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的�
 - **[HYPOTHESIS]** 与社区证据一致的机制重构——非官方记载、未直接实测；按工作模型对待
 - **[UNVERIFIED]** 未验证——依赖前先探针
 
-## 三件事——文档面经过实战检验，学说尚待实测验证
+## 三件事——文档面经八轮外审加固，学说尚待实测验证
 
 ### 1. Agent-first 的 12+6b 步流程，四道验收闸
 
@@ -57,7 +57,7 @@ Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的�
 ### 3. 证据分级 + 快照完整性治理
 
 - 每条结论在使用处就地标注 `[DOC] / [MEAS] / [FIELD] / [EXT] / [HYPOTHESIS] / [UNVERIFIED]`——不留无出处的口口相传；
-- 官方文档快照化治理：`bash docs/official-snapshots/fetch.sh` 把 12 份可重抓的 klingai.com 快照下载到临时目录，对 manifest 输出哈希差异报告，**只有显式再跑一次 `--apply` 才替换本地文件**（另 1 份 part1 因版权考量仅本地留存）；klingai 对不存在路径返回 HTTP 200 + SPA HTML 兜底页的坑已被检出并拒绝；
+- 官方文档快照化治理：`bash docs/official-snapshots/fetch.sh` 把 12 份可重抓的 klingai.com 快照下载到临时目录，对 manifest 输出哈希差异报告，**只有显式再跑一次 `--apply` 才替换本地文件**（另 1 份 part1 因版权考量仅本地留存，其缺失只警告不阻断）；klingai 对不存在路径返回 HTTP 200 + SPA HTML 兜底页的坑已被检出并拒绝（只扫文件头）。elements / multi-elements / llms-index 三份派生/整理件**仅本地已存在时才保留**——全新 clone 会写入全部 12 件。需 GNU coreutils / GNU sed（macOS：`brew install coreutils gnu-sed`）；
 - 已发布条目与 release notes 原文冻结——订正只以带日期 errata 追加；`docs/release.md` 写死发布纪律（无人值守禁 push/tag/release；每张改动卡须有验收卡 PASS 方可落地）。
 
 ## 快速开始
@@ -70,6 +70,8 @@ Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的�
 然后说：
 
 > 我想做一条 30 秒真人短片：深夜大排档五个朋友，一镜到底
+
+> ⚠ **[UNVERIFIED] 最难场景示例**：五主体 + 30 秒一镜到底 = 本仓最难场景，**4.0 上从未跑过**——这正是 v1.0 冻结验收门要验证的内容（见[端到端验证](#端到端验证)）。预期你的 agent 会先提出合规替选（硬切分镜表）再谈一镜到底。
 
 agent 按流程走完全程、每道闸向你拍板，任何付费提交前先跑价格探针。
 
@@ -121,7 +123,9 @@ ffmpeg 安装：**Windows**——从 [ffmpeg.org](https://ffmpeg.org) 下载构�
 
 纯聊天、**不能本地执行命令**的宿主（如 ChatGPT 网页版）无法用本流程产出视频——最多做剧本/规划辅助。
 
-工具入口：生成走官方 kling CLI；宿主支持 MCP 时优先 Kling MCP 工具。
+> 证据标注：本矩阵**自 kling45-workflow 搬运，未在本仓逐宿主复测** [UNVERIFIED]——各行是待你在自己的宿主上确认的预期，不是实测结果。
+
+工具入口：生成走官方 kling CLI。**MCP 路径 [UNVERIFIED]**——Rule 0 提交前检查依赖 CLI 日志，MCP 路径验证前请使用 CLI。
 
 ## 适用边界与实测参数
 
@@ -150,7 +154,7 @@ ffmpeg 安装：**Windows**——从 [ffmpeg.org](https://ffmpeg.org) 下载构�
 
 ## 端到端验证
 
-**现状：文档面经过实战检验；实测验证待做。** 具体来说——
+**现状：文档面经八轮外审加固；实测验证待做。** 具体来说——
 
 - **今日已验证，零积分**：42 腿冒烟套件跑遍 vendored 工具链（合成数据、零网络、全 PASS）；模板解析三件套验证（发布包 `parseFlags` 复跑 / 假 `kling` argv 分词 / 假模型名活体探针）；官方文档快照哈希对 manifest 核对；每次发布跑泄漏与清单审计。
 - **已用真金白银换来**：一次 **290 灵感值的错接线跑**——人像传进了 `image_to_video` 而不是 `omni_ref_video`，产出一张「冻结海报」。这一单事故直接催生了 Rule 0、强制 `提交 inputs` 提交前检查与 v1.0 验收门设计。

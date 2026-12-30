@@ -2,13 +2,13 @@
 
 **Turn any coding agent into a Kling 4.0 / 4.0 Flash video director.** General-purpose by design — every genre except song-and-dance musicals — and forged on the hardest case: multi-character live-action identity anchoring, the drift killer.
 
-> A production workflow for AI agents: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates, every claim tagged by evidence level. The **documents are battle-tested** (measured against live official docs, hash-verified snapshots, a 42-leg zero-credit smoke suite); the **multi-character doctrine is awaiting field validation** (the frozen v1.0 gate, budget 1,490 credits — see [End-to-end validation](#end-to-end-validation)).
+> A production workflow for AI agents: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates, every claim tagged by evidence level. The **documents are audited / review-hardened** (measured against live official docs, hash-verified snapshots, a 42-leg zero-credit smoke suite, eight external-review cycles); the **multi-character doctrine is awaiting field validation** (the frozen v1.0 gate, budget 1,490 credits — see [End-to-end validation](#end-to-end-validation)).
 
 English | [简体中文](README.zh-CN.md)
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.12%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.13%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.12.1" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.13.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
 From a one-line idea to a finished Kling 4.0 / Flash video. Your agent runs the whole pipeline; you make the calls at four gates.
 
@@ -31,7 +31,7 @@ Prompting is a fraction of the work. The rest — command wiring, identity ancho
 - **[HYPOTHESIS]** mechanistic reconstruction consistent with community evidence — not officially documented, not directly measured; working model
 - **[UNVERIFIED]** plausible but untested — probe before relying
 
-## Three things — the documents are battle-tested, the doctrine is awaiting field validation
+## Three things — the documents are audited / review-hardened, the doctrine is awaiting field validation
 
 ### 1. An agent-first, 12+6b-step workflow with four gates
 
@@ -57,7 +57,7 @@ We mark the untested rows instead of pretending they are proven — the table sh
 ### 3. Evidence grading + snapshot integrity governance
 
 - Every claim tagged `[DOC] / [MEAS] / [FIELD] / [EXT] / [HYPOTHESIS] / [UNVERIFIED]` at point of use — no silent folklore;
-- Official documentation is snapshotted and governed: `bash docs/official-snapshots/fetch.sh` re-fetches the 12 refetchable klingai.com snapshots into a temp dir, prints a hash diff report against the manifest, and replaces local files **only** on an explicit second `--apply` run (a fourth file, part1, is local-only for copyright reasons); a SPA HTML fallback page masquerading as HTTP 200 is detected and rejected;
+- Official documentation is snapshotted and governed: `bash docs/official-snapshots/fetch.sh` re-fetches the 12 refetchable klingai.com snapshots into a temp dir, prints a hash diff report against the manifest, and replaces local files **only** on an explicit second `--apply` run (a fourth file, part1, is local-only for copyright reasons; its absence is a warning, not a blocker). A SPA HTML fallback page masquerading as HTTP 200 is detected and rejected (header-only scan). Derived/curated local files (elements / multi-elements / llms-index) are kept on `--apply` **only when they already exist** — on a fresh clone all 12 files are written. Requires GNU coreutils / GNU sed (macOS: `brew install coreutils gnu-sed`);
 - Released changelog entries and release notes are frozen — corrections land as dated errata, and `docs/release.md` defines the discipline (no unattended push/tag/release; every change card lands only after an acceptance card passes).
 
 ## Quick start
@@ -70,6 +70,8 @@ We mark the untested rows instead of pretending they are proven — the table sh
 Then say:
 
 > I want a 30-second live-action short: five friends at a late-night food stall, one continuous take
+
+> ⚠ **[UNVERIFIED] hardest-case example**: five subjects + one 30s continuous take is the single hardest scenario in this repo and **has never been run on 4.0** — it is exactly what the frozen v1.0 gate will validate ([End-to-end validation](#end-to-end-validation)). Expect your agent to propose the doctrine-compliant alternative (hard-cut shot list) before committing to a single take.
 
 The agent runs the pipeline, asks for your sign-off at each gate, and probes prices before any paid submission.
 
@@ -122,7 +124,9 @@ This project is agent-first, but hosts differ in what they can do:
 
 Chat-only hosts **without local execution** (e.g. the ChatGPT web app) cannot produce a video with this workflow — at most script/plan assistance.
 
-Tooling note: generation goes through the official Kling CLI; if your host supports MCP, prefer the Kling MCP tools.
+> Evidence note: this matrix is **ported from kling45-workflow and has not been re-verified host-by-host on this repo** [UNVERIFIED] — treat rows as expectations to confirm on your own host, not measured results.
+
+Tooling note: generation goes through the official Kling CLI. The **MCP path is [UNVERIFIED]** — the Rule 0 pre-submission check depends on CLI log output, so use the CLI until the MCP path is verified.
 
 ## Scope & measured parameters
 
@@ -151,7 +155,7 @@ Tooling note: generation goes through the official Kling CLI; if your host suppo
 
 ## End-to-end validation
 
-**Current status: documents battle-tested; field validation pending.** Concretely —
+**Current status: documents audited / review-hardened; field validation pending.** Concretely —
 
 - **Validated today, zero credits**: 42-leg smoke suite over the vendored toolchain (synthetic data, zero network, all passing); template parse-validation trio (release-package `parseFlags` re-run / fake-`kling` argv tokenization / dummy-model live probe); official-doc snapshot hashes vs. manifest; leak and checklist audits on every release.
 - **Banked in real credits**: one **290-credit mis-wired run** — portraits passed to `image_to_video` instead of `omni_ref_video`, producing a frozen-poster video. This single accident produced Rule 0, the mandatory `提交 inputs` pre-submission check, and the v1.0 gate design.

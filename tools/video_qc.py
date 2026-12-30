@@ -1,6 +1,7 @@
 # ============================================================================
 # Vendored into kling40-workflow from kling45-workflow @ 25e3086 (v1.2.1), 2026-12-29.
 # 适配说明（kling40）：无代码改动（仅加 provenance 头）；docstring 注释中的上游内部验收卡号已摘除（泄漏门：内部卡号不进被跟踪文件）。docstring 中 qc-demo45.json / examples/zhzhen45 等为上游示例路径（本仓暂无 examples/，待实测产出物策展后再建）；SKILL §6 计划的「画幅 assert」确定性扩展未随本卡实现——留作 v1.0 gate 前置项（见 ROADMAP）。
+# v0.13.0 适配（本仓返修）：docstring 增补 upscale_allowed 语义说明（kling40 内 = 可进入 Step 8/12 推进管线，与 4.5 draft→upscale 升档无关）；qc-verdict 新增语义中立别名 proceed_allowed（与 upscale_allowed 同值）；两处注释的内部验收称呼改「独立验收」（公开文件去内部称呼，泄漏门同源纪律）。
 # 除上述适配点外与上游逐字节一致；上游本体更新时按本 provenance 头重新 diff。
 # ============================================================================
 # -*- coding: utf-8 -*-
@@ -37,10 +38,13 @@
   → 每次运行产出统一判定 outdir/qc-verdict.json，stdout 末行打印同内容：
     {"status": "PASS|FAIL|INCOMPLETE", "deterministic": "PASS|FAIL|INCOMPLETE",
      "vision": "PASS|FAIL|INCOMPLETE|SKIPPED", "human_review": "PENDING|APPROVED",
-     "upscale_allowed": bool}
+     "upscale_allowed": bool, "proceed_allowed": bool}
+  → 语义说明（v0.13.0 写死）：kling40 内 upscale_allowed = 「QC 通过、可进入 Step 8/12 推进管线」，
+    与 4.5 Preview 的 draft→upscale 升档**毫无关系**（4.0 无草稿→升档管线，见 SKILL §0）；
+    proceed_allowed 是语义中立别名（与 upscale_allowed 恒同值），下游优先读它。
   → 退出码：PASS=0 / QC FAIL=1 / 工具错误或检查不完整=2（含视觉调用部分失败 / 判定项缺返回
     → vision=INCOMPLETE）；
-  → 顶层 PASS ⇔ upscale_allowed：任一 FAIL → FAIL；否则 PASS ⇔ deterministic=PASS 且
+  → 顶层 PASS ⇔ upscale_allowed（= proceed_allowed；kling40 语义 = 可进入 Step 8/12，与 4.5 升档无关）：任一 FAIL → FAIL；否则 PASS ⇔ deterministic=PASS 且
     vision ∈ {PASS, SKIPPED} 且 human_review=APPROVED（--human-approved 人工已看 480p demo）
     且无未解决关键存疑（调用部分失败 / 判定项缺返回 / 视觉总判定「存疑」→ INCOMPLETE）；
   → vision=PASS 也必须有人工确认——vision 通过不等于可以升档（AI Vision 不替代用户观看 demo，
@@ -1048,7 +1052,7 @@ def _qc_run(cfg_path, args, ctx):
     # v1.1.8 前置条件 = 「本次抽样实际产出 ≥1 个可判 item」，不再只判「配置有声明」：
     # declared-but-unjudgeable（本次抽样无任何可判 item：sample_times 为空、声明项时刻超界/
     # 无适用帧 → items=[] → 恒 INCOMPLETE，
-    # verifybot 四例实测 rc=2）与无声明同走 SKIPPED 零调用，与 --human-approved 放行路径一致。
+    # 独立验收四例实测 rc=2）与无声明同走 SKIPPED 零调用，与 --human-approved 放行路径一致。
     judgeable = declared and any(build_frame_prompt(cfg, t, "")[1] for t in times)
     if args.auto_vision and not judgeable:
         why = ("配置无 prop_timeline / text_window / extra_checks" if not declared
@@ -1118,7 +1122,8 @@ def main(cfg_path, args):
         print("TOOL ERROR:", err[:400], file=sys.stderr)
         _emit_verdict(ctx.get("outdir"), {
             "status": "INCOMPLETE", "deterministic": "INCOMPLETE", "vision": "SKIPPED",
-            "human_review": human_review, "upscale_allowed": False, "error": err[:400]})
+            "human_review": human_review, "upscale_allowed": False, "proceed_allowed": False,
+            "error": err[:400]})
         return 2
     # v1.1.4 顶层 = 完整验收状态（PASS ⇔ upscale_allowed，fail-closed）：
     # 任一 FAIL → FAIL；否则必须 deterministic=PASS 且（vision=PASS，或 vision=SKIPPED 且 --human-approved）
@@ -1135,7 +1140,8 @@ def main(cfg_path, args):
         status = "INCOMPLETE"
     _emit_verdict(ctx.get("outdir"), {
         "status": status, "deterministic": det_status, "vision": vision_status,
-        "human_review": human_review, "upscale_allowed": upscale_allowed})
+        "human_review": human_review, "upscale_allowed": upscale_allowed,
+        "proceed_allowed": upscale_allowed})  # proceed_allowed = 语义中立别名，恒与 upscale_allowed 同值（v0.13.0）
     return {"PASS": 0, "FAIL": 1, "INCOMPLETE": 2}[status]
 
 

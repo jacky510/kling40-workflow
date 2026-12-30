@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kling40-workflow — 官方文档快照重抓脚本（v0.11.0）
+# kling40-workflow — 官方文档快照重抓脚本（v0.13.0）
 # 快照自 v0.9.1 起不入库（版权考量，2026-12-29 拍板）：本地保留，本脚本重抓官方原文。
 # v0.11.0 落盘安全口径（写死）：
 #   ① 下载一律到 mktemp 临时目录；curl -fSL（失败即报错、跟随重定向）+ -w 解析最终状态码
@@ -7,14 +7,23 @@
 #      任一下载失败 → 整体即停：不写 manifest、不产正式文件、临时目录清理后退出（exit 1）；
 #   ② 禁止 curl -o 直写正式文件——正式文件只经 mv 原子替换，且仅在 --apply 显式参数下执行；
 #      且 --apply 只替换 9 份抓取原样件；elements-api（人工整理版）/ multi-elements（PART A+B
-#      拼接件）/ llms-index（本地形态件）三份**派生/整理件一律不覆盖**（keep_local()）——重抓结果
-#      仅入 manifest.tsv 与差异报告并提示人工处置，保护人工整理成果不被抓取件冲掉（SKILL §9 同口径）。
+#      拼接件）/ llms-index（本地形态件）三份**派生/整理件仅当本地已存在时才保留**（keep_local()，
+#      v0.13.0 语义反转——保护已有人工整理成果）；本地缺失（如第三方新 clone）→ **直接写入重抓件**，
+#      保证第三方也能拿齐 12 件（SKILL §9 同口径）。
 #   ③ 默认模式 = 下载到临时目录 → 双哈希（原始 + 规范化）→ 与 SKILL §9 清单比对输出差异报告 →
 #      **停止等人工确认**；确认无误后以 --apply 重跑（重新下载到临时目录再原子替换）；
 #   ④ 清单 13 份 = **12 份可重抓 + 1 份仅本地历史留存（part1，不可重抓）**；结束按实际生成数与清单
-#      计数核对；part1 本地缺失时明确提示「历史件仅本地留存」、退出码 4，不报完整成功。
+#      计数核对；part1 本地缺失自 v0.13.0 起**降级为警告**（不再阻断 --apply）——part1 不可重抓，
+#      维护者丢了也无法重抓，不得让第三方新 clone 永久卡死；12 份可重抓件齐全即算本次成功。
 #   ⑤ multi-elements 组合件：PART A / PART B 分别下载、分别校验 HTTP 状态并分别记 manifest
 #      （URL/状态码/ETag 或 Last-Modified），各自成功后才拼接生成第三产物；任一段失败即停。
+# v0.13.0 注：第三方可用性 + TOCTOU + manifest 历史——
+#   ① --apply TOCTOU 防护：--apply 与差异报告是两次运行、各自重新下载，两次下载之间站点可能已更新；
+#      有上次 manifest.tsv 时逐件核对本次下载 raw sha256 == 上次记录值，不一致即中止（exit 5）不替换——
+#      人工看过的是旧字节，不能拿新字节替换；无上次 manifest（首次运行/新 clone）时跳过核对并提示。
+#   ② HTML 兜底检测只查文件头 512 字节（v0.11.0 为全文扫描）——API 文档含 HTML 代码示例会全文误判。
+#   ③ manifest.tsv 每次落盘前把上一份按 UTC 时间戳另存历史副本（manifest.<UTC>.tsv），不覆盖历史。
+#   ④ 行数计数注释订正：ROWS = 11 × fetch_new + 2 × PART + 1 组合件 = 14 行；14 − 2 = 12 通过。
 # v0.10.0 注：哈希双列 + manifest.tsv——
 #   ① norm() 规范化步骤写死（与 SKILL §9 双列口径一致）：去 UTF-8 BOM / CRLF→LF / 去文件头 HTML 注释块与首部空行；
 #   ② 每次运行在本目录写 manifest.tsv（本地，不入库）：file / URL / UTC 时间 / HTTP 状态 / ETag 或 Last-Modified / 字节数 / 原始 sha256 / 规范化 sha256；
@@ -83,8 +92,10 @@ is_expected_diff() {
   esac
 }
 
-# --apply 覆盖策略（v0.11.0 返修 P2-1 写死）：以下本地件为派生/整理/本地形态件，--apply 一律**不覆盖**——
-# 重抓结果仅入 manifest.tsv 与差异报告，是否采用由人工比对后处置；被覆盖=人工整理成果丢失（已实际发生过）。
+# --apply 覆盖策略（v0.11.0 建 keep_local；v0.13.0 语义反转写死）：以下本地件为派生/整理/形态件，
+# --apply **仅当本地已存在时才保留**（保护已有人工整理成果不被冲掉——已实际发生过覆盖事故）；
+# 本地缺失（如第三方新 clone）→ **直接写入重抓件**——否则第三方永远得不到 elements/multi-elements/
+# llms-index 三件。
 keep_local() {
   case "$1" in
     kling-4-0-elements-api.md)        return 0 ;;  # 本地为人工整理版（非抓取原样）
@@ -94,11 +105,13 @@ keep_local() {
   esac
 }
 
-# 内容体检（v0.11.0 写死）：klingai 对不存在的文档路径返回 HTTP 200 + SPA HTML 兜底页（实测 BOGUS 路径 200/77594 B HTML），
-# curl -f 拦不住——下载件必须以 markdown/纯文本开头，检出 HTML 兜底页按失败处理
+# 内容体检（v0.11.0 建，v0.13.0 收窄）：klingai 对不存在的文档路径返回 HTTP 200 + SPA HTML 兜底页
+# （实测 BOGUS 路径 200/77594 B HTML），curl -f 拦不住——下载件必须以 markdown/纯文本开头。
+# 只查**文件头 512 字节**（v0.13.0 写死）：API 文档正文含 HTML 代码示例（如 fetch 示例片段）时
+# 全文扫描会误判，头部 512 字节足以识别 SPA 兜底页（<!doctype/<html 必在文档最前）。检出按失败处理。
 reject_html_fallback() {
   local name="$1" url="$2" tmp="$WORK/$1" st="$3"
-  if grep -qim1 -e '<!doctype' -e '<html' "$tmp" 2>/dev/null; then
+  if head -c 512 "$tmp" 2>/dev/null | grep -qim1 -e '<!doctype' -e '<html'; then
     echo "FAIL  $name  <-  $url" | tee -a "$REPORT"
     echo "      HTTP $st 但返回 HTML 兜底页（非 markdown 文档，多为路径不存在/站点改版）——按失败处理：不落盘、不写 manifest" | tee -a "$REPORT"
     exit 1
@@ -137,7 +150,7 @@ fetch_new() {
     "$name" "$url" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$st" "$em" "$b" "$raw" "$nh" >> "$ROWS"
 }
 
-echo "== kling40-workflow 官方快照重抓（v0.11.0；$( [ "$APPLY" = 1 ] && echo '--apply 原子替换' || echo '默认：报告后停止等人工确认' )）=="
+echo "== kling40-workflow 官方快照重抓（v0.13.0；$( [ "$APPLY" = 1 ] && echo '--apply 原子替换' || echo '默认：报告后停止等人工确认' )）=="
 
 # —— 12 份可重抓（PART A/B 拆分见下）——
 fetch_new kling-4-0-manual.md                 "https://klingai.com/document-api/api/usage-guide/kling-4-0.md"
@@ -202,15 +215,22 @@ echo "ok(A+B) $_mname  <-  PART A(create) + PART B(overview)"
 
 fetch_new llms-index.md                       "https://klingai.com/document-api/llms.txt"
 
-# —— 计数核对（v0.11.0 写死：12 份可重抓 + 1 份仅本地历史留存）——
-gen=$(wc -l < "$ROWS" | tr -d ' ')            # ROWS 行数 = PART_A + PART_B + 11 正式件 = 13 行
-gen_files=$(( gen - 2 ))                     # 组合件在 ROWS 里占 3 行（PART_A/PART_B/组合件本体），去重后 = 正式产物数
+# —— 计数核对（v0.11.0 写死；v0.13.0 注释订正行数算错）——
+gen=$(wc -l < "$ROWS" | tr -d ' ')           # ROWS 行数 = 11 × fetch_new + 2 × PART + 1 组合件 = 14 行
+gen_files=$(( gen - 2 ))                     # 组合件占 3 行（PART_A/PART_B/组合件本体），14−2=12 = 正式产物数
 if [ "$gen_files" -ne 12 ]; then
   echo "计数核对失败：实际生成 $gen_files 份 ≠ 清单 12 份可重抓 —— 中止，不替换任何原件"
   exit 3
 fi
 
 # manifest.tsv 落盘（本地，不入库）：全部下载成功才写
+# 落盘前把上一份 manifest 存两处（v0.13.0）：① 按时间戳另存历史副本（不覆盖历史，供追溯）；
+# ② 复制进临时目录 prev-manifest.tsv —— --apply 的 TOCTOU 哈希核对必须对照「上一次」记录，
+#    不能对照本次刚写的新 manifest（否则自比自恒过，防护失效；实测 C 腿抓到过）。
+if [ -f manifest.tsv ]; then
+  cp -f manifest.tsv "manifest.$(date -u +%Y%m%dT%H%M%SZ).tsv"
+  cp -f manifest.tsv "$WORK/prev-manifest.tsv"
+fi
 printf 'file\turl\tutc_time\thttp_status\tetag_or_last_modified\tbytes\traw_sha256\tnorm_sha256\n' > manifest.tsv
 cat "$ROWS" >> manifest.tsv
 
@@ -218,28 +238,48 @@ echo ""
 echo "== 差异报告（对照 SKILL.md §9 快照完整性清单规范化哈希列）=="
 cat "$REPORT"
 
-# part1 仅本地历史留存：缺失时不报完整成功（v0.11.0 写死）
+# part1 仅本地历史留存：缺失降级为警告（v0.13.0 起，不再阻断 --apply——part1 不可重抓，不得让第三方新 clone 永久卡死）
 if [ ! -f kling-4-0-prompt-guide-part1.md ]; then
-  echo "注意：kling-4-0-prompt-guide-part1.md 本地缺失——该历史件仅本地留存（不可重抓），13 份清单不完整，本次不算完整成功。"
-  exit 4
+  echo "警告：kling-4-0-prompt-guide-part1.md 本地缺失——该历史件仅本地留存（不可重抓），13 份清单缺 1 份；12 份可重抓件已全部就绪，不影响 --apply。"
 fi
 
 if [ "$APPLY" = 1 ]; then
+  # TOCTOU 防护（v0.13.0）：--apply 与差异报告分两次运行、各自重新下载，两次下载之间站点可能已更新。
+  # 有上次 manifest.tsv 时逐件核对：本次下载 raw sha256 == 上次记录值，不一致即中止（人工看过的是旧字节，不能拿新字节替换）。
+  APPLY_FILES="kling-4-0-manual.md kling-4-0-prompt-guide-full.md kling-4-0-omni-api.md \
+kling-4-0-flash-omni-api.md kling-4-0-elements-api.md \
+kling-4-5-preview-text-to-video.md kling-4-5-preview-image-to-video.md \
+kling-4-5-preview-draft-to-video.md kling-pricing-video.md \
+kling-4-0-voice-customization.md kling-multi-elements-edit-api.md llms-index.md"
+  if [ -f "$WORK/prev-manifest.tsv" ]; then
+    mism=0
+    for f in $APPLY_FILES; do
+      prev=$(awk -F'\t' -v n="$f" '$1==n{r=$7} END{print r}' "$WORK/prev-manifest.tsv")
+      [ -z "$prev" ] && continue   # 上次 manifest 无该件记录（如上次运行失败的件）→ 无基线可核，跳过
+      cur=$(awk -F'\t' -v n="$f" '$1==n{r=$7} END{print r}' "$ROWS")
+      if [ "$cur" != "$prev" ]; then
+        echo "TOCTOU  $f  本次下载 raw sha256 与上次 manifest 记录不一致（上次=$prev 本次=$cur）"
+        mism=$(( mism + 1 ))
+      fi
+    done
+    if [ "$mism" -ne 0 ]; then
+      echo "中止：$mism 份文件在报告与 --apply 两次下载之间发生了字节变化 —— 不替换任何原件；请重新跑默认模式看新差异报告后再确认。"
+      exit 5
+    fi
+  else
+    echo "提示：无上次 manifest.tsv（首次运行/新 clone）——跳过 TOCTOU 哈希核对，直接按本次下载件替换。"
+  fi
   n=0; k=0
-  for f in kling-4-0-manual.md kling-4-0-prompt-guide-full.md kling-4-0-omni-api.md \
-           kling-4-0-flash-omni-api.md kling-4-0-elements-api.md \
-           kling-4-5-preview-text-to-video.md kling-4-5-preview-image-to-video.md \
-           kling-4-5-preview-draft-to-video.md kling-pricing-video.md \
-           kling-4-0-voice-customization.md kling-multi-elements-edit-api.md llms-index.md; do
-    if keep_local "$f"; then
-      echo "keep  $f  —— 本地为派生/整理/形态件，--apply 不覆盖，请人工比对处置（重抓件字节/哈希见 manifest.tsv）"
+  for f in $APPLY_FILES; do
+    if [ -f "$f" ] && keep_local "$f"; then
+      echo "keep  $f  —— 本地已有派生/整理/形态件，--apply 不覆盖，请人工比对处置（重抓件字节/哈希见 manifest.tsv）"
       k=$(( k + 1 ))
     else
       mv -f "$WORK/$f" "$f"
       n=$(( n + 1 ))
     fi
   done
-  echo "done — $n 份抓取原样件已原子替换（mv）；$k 份派生/整理/形态件按覆盖策略保留本地版（keep，未动）；另 1 份（part1）仅本地历史留存、未动；manifest.tsv 已写入本目录。"
+  echo "done — $n 份原子替换（mv；含本地缺失派生/整理件的首建）；$k 份本地已有派生/整理/形态件保留（keep，未动）；另 1 份（part1）仅本地历史留存、未动；manifest.tsv 已写入本目录（上一份已按时间戳另存历史副本）。"
 else
   echo "stop — 差异报告已输出，等待人工确认。确认无误后加 --apply 重跑（将重新下载到临时目录并原子替换原件）；未加 --apply 前原件未动。"
 fi

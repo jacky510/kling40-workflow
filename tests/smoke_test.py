@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 # Vendored into kling40-workflow from kling45-workflow @ 25e3086 (v1.2.1), 2026-12-29.
 # 适配说明（kling40）：本仓工具集 = 上游同款五件 vendored 工具，逐腿核对后未发现
-# 45 学说特有断言——全部用例腿保留可跑，删除腿 = 0。改动：
+# 45 学说特有断言——用例腿集合逐腿保留可跑（v0.13.0 措辞订正：上游 39 腿 PASS 标签在本仓逐一
+# 在位、零删除；但腿内断言文本随 ①② 适配同步改写，「保留」= 集合保留 + 判定等价，非逐字节照搬）。
+# 改动：
 #   ① 临时目录前缀 k45w-smoke- → k40w-smoke-；
 #   ② 字体环境变量 K45W_FONT_DIRS → KLING40_FONT_DIRS（随 assemble_final 适配）；
 #   ③ 文末新增 vendoring provenance 三腿（V1–V3）钉住适配落地。
@@ -57,7 +59,8 @@ def main():
     # verdict（v1.1.4）：纯确定性 QC（vision=SKIPPED）且未 --human-approved → 顶层 INCOMPLETE（PASS ⇔ upscale_allowed）
     vd = json.loads(r.stdout.strip().splitlines()[-1])
     assert vd == {"status": "INCOMPLETE", "deterministic": "PASS", "vision": "SKIPPED",
-                  "human_review": "PENDING", "upscale_allowed": False}, f"verdict mismatch: {vd}"
+                  "human_review": "PENDING", "upscale_allowed": False,
+                  "proceed_allowed": False}, f"verdict mismatch: {vd}"
     vf = json.load(open(os.path.join(tmp, "qc", "qc-verdict.json"), encoding="utf-8"))
     assert vf == vd, f"qc-verdict.json != stdout last line: {vf}"
     # --human-approved（v1.1.4）：人工看过 480p demo = 铁律 4 的真实闸 → vision=SKIPPED 也放行（合法路径）
@@ -66,7 +69,8 @@ def main():
     assert r.returncode == 0, f"human-approved run FAIL: {r.stderr[-400:]}"
     vd2 = json.loads(r.stdout.strip().splitlines()[-1])
     assert vd2 == {"status": "PASS", "deterministic": "PASS", "vision": "SKIPPED",
-                   "human_review": "APPROVED", "upscale_allowed": True}, \
+                   "human_review": "APPROVED", "upscale_allowed": True,
+                   "proceed_allowed": True}, \
         f"human-approved verdict mismatch: {vd2}"
     print("PASS video_qc deterministic + verdict full-acceptance semantics")
 
@@ -463,7 +467,8 @@ def main():
     assert "SHORT-CIRCUIT" in r.stdout, "short-circuit marker missing in output"
     vda = json.loads(r.stdout.strip().splitlines()[-1])
     assert vda == {"status": "FAIL", "deterministic": "FAIL", "vision": "SKIPPED",
-                   "human_review": "PENDING", "upscale_allowed": False}, f"pure-audio verdict: {vda}"
+                   "human_review": "PENDING", "upscale_allowed": False,
+                   "proceed_allowed": False}, f"pure-audio verdict: {vda}"
     for needle in ("无视频流", "分辨率检查 FAIL", "镜头切点检测 FAIL", "冻结段检测 FAIL"):
         assert needle in r.stdout, f"pure-audio output missing {needle!r}"
     # --human-approved 也不放行：FAIL 是决定性的，不因人工确认翻面
@@ -472,7 +477,8 @@ def main():
     assert r.returncode == 1, f"pure-audio approved case rc={r.returncode}: {r.stdout[-400:]}"
     vda2 = json.loads(r.stdout.strip().splitlines()[-1])
     assert vda2 == {"status": "FAIL", "deterministic": "FAIL", "vision": "SKIPPED",
-                    "human_review": "APPROVED", "upscale_allowed": False}, \
+                    "human_review": "APPROVED", "upscale_allowed": False,
+                    "proceed_allowed": False}, \
         f"pure-audio approved verdict: {vda2}"
     vfa = json.load(open(os.path.join(tmp, "qc-audio", "qc-verdict.json"), encoding="utf-8"))
     assert vfa == vda2, f"qc-verdict.json != stdout last line: {vfa}"
@@ -758,7 +764,7 @@ def main():
     print("PASS video_qc v1.1.8 frame schema (str defects -> INCOMPLETE fail-closed; raw keyword traced into report)")
 
     # 22. declared-but-unjudgeable（F4）：判定项有声明但时刻全在抽样窗外 → SKIPPED 零调用
-    #     （v1.1.7 形态：恒 INCOMPLETE rc=2，verifybot 四例实测）
+    #     （v1.1.7 形态：恒 INCOMPLETE rc=2，独立验收四例实测）
     _calls2 = {"n": 0}
 
     def _counting_no_call2(*a, **k):
