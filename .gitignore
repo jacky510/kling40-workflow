@@ -16,3 +16,4 @@ _build/
 docs/official-snapshots/*
 !docs/official-snapshots/fetch.sh
 docs/private-notes-ip-probes.md
+docs/private-notes-kling45-deferred.md

@@ -15,7 +15,9 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 - **失败分诊表**（Step 8）：Gate D 不通过的九类缺陷分诊（首选 / 备选 / 不要做三列）；每类最多重试 1 次、**连续两次失败即停**交用户决策；分诊结论与每笔花费写进 QC 记录，修复片完整重过 Gate D。
 - **语速软修上限下调**（Step 10）：1.30× → **1.15×（暂定值）**[推断：对白加速超 ~1.15 倍容易被听出；4.5 曾用 1.30× 属能用但已可闻的上限]；Step 2 同步注明 4.0 语速未实测，v1.0 门 10s 步顺带实测回填。
 - **QC 特效豁免**（`tools/video_qc.py`）[本仓分叉，上游 kling45 冻结未同步]：新增 `intended_effects` 配置（设计内特效中文描述列表）与 `EXEMPTABLE_KEYS`（仅「撕裂 / 重影 / 鬼影」可豁免；解剖 / 黑屏 / 水印类**永不豁免**）——命中确凿关键词全部属于豁免集合时降级 review（待复核，不计入 FAIL），模型直接声明 defect 的条目同样适用降级；两个视觉提示词向模型声明设计内特效（面部 / 肢体结构错误仍按缺陷报告）；配置校验 fail-closed（须为非空字符串列表）；provenance 头登记本分叉。冒烟测试 +3（无配置回归 defect / 豁免降级 review 且顶层不 FAIL / 非可豁免词优先 defect）。
-- 版本 +0.1（制作规则新增属功能变更）；banner 双份随版重生成（`?v=v0.14.0` 同步两处）。
+- 版本 +0.1（制作规则新增属功能变更）；banner 双份随版重生成（`?v=v0.14.0` 同步两处）；ROADMAP 双语 Status 行随版。
+
+[0.14.0]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.14.0
 
 ## [0.13.0] — 2026-12-30
 

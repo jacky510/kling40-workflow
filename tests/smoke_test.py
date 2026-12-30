@@ -369,10 +369,14 @@ def main():
         "不可豁免关键词（解剖类）即使写进 intended_effects 也不得进入豁免集合"
     assert vqc.issue_level("人物重影", "review") == "defect", \
         "回归保护：不配置 intended_effects 时「人物重影」必须是 defect"
+
+    print("PASS video_qc v0.14.0-a 回归保护：无 intended_effects 时「人物重影」判 defect；compute_exempt_set 口径（缺省=空 / 子串字面包含 / 不可豁免词不入豁免集合）")
     assert vqc.issue_level("人物重影", "review", {"重影"}) == "review", \
         "配置豁免后「人物重影」降级为 review（待复核，不计入 FAIL）"
     assert vqc.issue_level("重影且多余手", "review", {"重影"}) == "defect", \
         "不可豁免关键词优先：「重影且多余手」同时命中豁免词与解剖词，必须维持 defect"
+
+    print("PASS video_qc v0.14.0-c 不可豁免词优先：「重影且多余手」混命中仍判 defect（解剖/黑屏/水印类永不豁免）")
     assert vqc.issue_level({"level": "defect", "issue": "人物重影"}, "review", {"重影"}) == "review", \
         "模型回包直接声明 level=defect 的条目同样适用豁免降级"
 
@@ -410,7 +414,7 @@ def main():
     assert "人物重影" not in json.dumps(repv.get("defects"), ensure_ascii=False), \
         f"豁免项不得落在 defects 列表: {json.dumps(repv.get('defects'), ensure_ascii=False)[:300]}"
     vqc.call_vision_with_retry = _real_call
-    print("PASS video_qc v0.14.0 intended_effects (no-config->defect 回归; exempt->review 顶层不 FAIL; 非可豁免词优先 defect)")
+    print("PASS video_qc v0.14.0-b 豁免降级：配置 intended_effects 后「人物重影」降 review（待复核，顶层不因它 FAIL、落 review 不落 defects）；模型回包声明 level=defect 同样适用降级")
 
     # ffprobe 失败分支（v1.1.3）：素材缺失/损坏 → 友好报错（含路径）+ 退出码 2，禁止裸 traceback
     qcfg5 = os.path.join(tmp, "qc5.json")

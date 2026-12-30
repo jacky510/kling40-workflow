@@ -2,7 +2,7 @@
 
 # ROADMAP
 
-Status: v0.13.0 — theory framework complete (self-contained repo); field validation pending.
+Status: v0.14.0 — theory framework complete (self-contained repo); field validation pending.
 
 ## Done
 
@@ -11,9 +11,8 @@ Status: v0.13.0 — theory framework complete (self-contained repo); field valid
 - **v0.12.x — repo self-containment + honest README**: five production tools vendored from kling45-workflow @ 25e3086 (each file carries a provenance header + per-file adaptation notes; `segment_chain.py` **rewritten to the Step 12 doctrine** — CLI hard-cut segment boundaries, tail-frame chaining API-only); six templates vendored (world bible extended with **non-character-subject anchoring fields**); OFL fonts vendored (`fonts/`); smoke suite adapted and green locally (42 legs); MIT `LICENSE`; bilingual ROADMAP (this file); bilingual README rewritten to the sibling-repo six-element standard with the honest status framing.
 - **v0.13.0 — eighth external-review round closed**: `fetch.sh` third-party usability (part1 absence downgraded to a warning; derived/curated files kept **only when they already exist** — fresh clones now receive all 12 files; `--apply` TOCTOU hash check; header-only HTML scan; timestamped manifest history); AGENTS.md dual-path opening (use-the-repo vs change-the-repo) with env/test/artifact sections; internal-only terms removed from public files; MCP recommendation corrected to [UNVERIFIED]; `upscale_allowed` semantics documented + neutral alias `proceed_allowed`; §5 parameterization completed (subject/asset wording, optional +DIALOGUE, typed IDENTITY RE-ANCHORS line, 主体锁 unification, "同类锚定素材 ≥2" trigger); `tools/selfcheck.sh` — one command for all mechanical pre-commit checks (smoke + leak grep + mirror-checklist self-check).
 
-## Current
-
-- v0.13.0: the repo no longer depends on a sibling checkout at runtime; all mechanical pre-commit checks are one command (`tools/selfcheck.sh`). Quality remains **draft** — the flagship doctrine (multi-character identity anchoring) is extrapolated from one 4.5 Preview field cycle; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested].
+- **v0.14.0 — production-quality rule completion**: reference-image spec (8 pre-Gate-B checks; a material checklist only — scoring untouched, v1.0 gate parameters/budget frozen: 720p main run, 1,490 credits); beat-density caps (>=3 s/beat, 1–2 s slack between key actions, <=3 beats/10 s, <=8 beats/30 s single take; over-cap = drop beats or split shots, never compress); segment handoff table (7 columns per CLI hard-cut boundary, verbatim carry into the next segment's prompt; state changes never reset) with a native bilingual template registered in §6; resolution decision rule (720p default; three user-priced 1080p escalation triggers — dialogue face < 1/6 frame height, >=3 anchored subjects with identity legibility required, delivery spec 1080p+; Flash hit re-routes to 4.0; **v1.0 gate unaffected**); failure triage table (9 defect classes × first-choice/alternative/never; at most 1 retry per class, two consecutive failures stop for user decision; repaired clips re-pass Gate D in full); dialogue soft-fix tempo cap 1.30×→**1.15× (provisional)**; `video_qc.py` `intended_effects` exemption (only 撕裂/重影/鬼影 exemptable — anatomical/black-frame/watermark keys never; fully-exempt hits downgrade to review, any non-exemptable keyword stays defect; both vision prompts declare designed effects with the face/limb structural-error carve-out; provenance header records the fork — upstream kling45-workflow is frozen and not synced).
+- v0.14.0: production-quality rule set complete (see Done); the repo no longer depends on a sibling checkout at runtime; all mechanical pre-commit checks are one command (`tools/selfcheck.sh`). Quality remains **draft** — the flagship doctrine (multi-character identity anchoring) is extrapolated from one 4.5 Preview field cycle; non-flagship genres run the same skeleton marked [UNVERIFIED — doctrine untested].
 
 ## Next
 
