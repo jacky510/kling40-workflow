@@ -8,7 +8,7 @@ model/resolution/参考图张数上跑最短任务（3s），读 `creditsConsume
 
   parse — 对账：从 kling CLI 任务 JSON / 提交日志解析 creditsConsumed，反推灵感值/秒，
           与 SKILL §1 已测锚点（4.0 720p = 10 灵感值/s [MEAS]；4.5 480p = 4 灵感值/s [MEAS]）
-          对账并输出偏差；3s 探针（≈30）与 30s×imageCount 2 双条（≈600）两个门内探针锚点
+          对账并输出偏差；3s 探针（≈30）与 30s×imageCount 2 双条（≈600）两个预算折算锚点
           顺带折算。
   run   — 构造：按 model/resolution/参考图张数拼出 3s 探针的完整 omni_ref_video argv
           （模板 A，SKILL §4 Canonical）+ 预算估算。**默认 dry-run 只打印，显式 --execute
@@ -32,8 +32,8 @@ model/resolution/参考图张数上跑最短任务（3s），读 `creditsConsume
     其余 model/resolution（4.0 1080p/4K、Flash 全档）CLI 灵感值单价**未实测** [UNVERIFIED]——
     run 侧不给估算数字（只提示先探），parse 侧只报实测灵感值/秒、不做锚点对账。
   - 计费口径假设：输出条数线性计费（输出秒 = duration × imageCount）——imageCount=2 恰扣 60 的
-    结论属 v1.0 门双探针的**待确认项**（SKILL §4 停止规则），parse 输出按此口径反推并显式标注。
-  - 参考图张数不计费 [DOC 推断 + 门内探针待确认]——parse 只按输出秒反推，不按参考图数放大。
+    结论属 imageCount>1 计费线性的**待确认项**（SKILL §4 Open probes），parse 输出按此口径反推并显式标注。
+  - 参考图张数不计费 [DOC 推断 + SKILL §4 Open probes 待确认]——parse 只按输出秒反推，不按参考图数放大。
   - 测试只喂 fixture（零网络零积分）；任何测试路径禁止真调 kling CLI。
 """
 import argparse
@@ -151,7 +151,7 @@ def parse_cmd(args):
     if out_seconds is None:
         print("单价          : 无法反推（缺 duration——用 --duration 补）")
         return 0
-    print("输出秒        : %g s × %d 条 = %g s（线性计费口径，imageCount 线性结论待门内双探针确认）"
+    print("输出秒        : %g s × %d 条 = %g s（线性计费口径，imageCount 线性结论待实扣确认——SKILL §4 Open probes）"
           % (duration, image_count, out_seconds))
     print("实测单价       : %.2f 灵感值/s" % rate)
 
@@ -216,7 +216,7 @@ def run_cmd(args):
         print("预算估算       : %d s × %d 条 × %g 灵感值/s = %g 灵感值（锚点 [MEAS]；实际以 creditsConsumed 为准）"
               % (args.duration, args.image_count, anchor, est))
         if args.duration == PROBE_DURATION and args.image_count == 1:
-            print("锚点交叉核     : 3s 探针 ≈ %g 灵感值；30s × imageCount 2 ≈ %g 灵感值（SKILL §1 / v1.0 门预算口径）"
+            print("锚点交叉核     : 3s 探针 ≈ %g 灵感值；30s × imageCount 2 ≈ %g 灵感值（SKILL §1 已测锚点折算，非验收门）"
                   % (anchor * 3, anchor * 60))
     print("Rule 0 提醒    : 参考图只能走 --image（image_1..image_10）；严禁 first_image / keyframe_*（image_to_video）——")
     print("              提交后核对日志「提交 inputs」行，多角色定妆照必须全部列在 image_N 下。")
@@ -226,7 +226,7 @@ def run_cmd(args):
     print("EXECUTE：提交中……（实际扣费以任务详情 creditsConsumed 为准）")
     r = subprocess.run(argv)
     if r.returncode != 0:
-        print("kling CLI 退出码 %d——探针失败即停（SKILL §4 停止规则：探针不设重跑），先 kling feedback 再报批。" % r.returncode, file=sys.stderr)
+        print("kling CLI 退出码 %d——探针失败即停（探针不设重跑），先 kling feedback 再报批。" % r.returncode, file=sys.stderr)
         return r.returncode
     print("探针已提交。用 `python tools/credit_probe.py parse <任务JSON/日志>` 对账 creditsConsumed。")
     return 0

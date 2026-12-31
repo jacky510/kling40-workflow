@@ -1,7 +1,10 @@
 > **kling40 extension, v0.14.0.** Not vendored — this template is native to
 > this repo (the CLI has no dedicated first/tail-frame slots on its parameter
-> surface; the default is hard cuts and continuity is a storyboard
-> responsibility, see SKILL §4 Step 4 / Step 12).
+> surface; the default/fallback is hard cuts and continuity is a storyboard
+> responsibility, see SKILL §4 Step 4 / Step 12). **v0.18.0**: per-boundary
+> handoff method is chosen from the SKILL §4 Step 12 selection table (unique
+> table, no hidden switches) and recorded in the new「Handoff method」column —
+> hard cut remains the default fallback row.
 
 # Segment Handoff Template
 
@@ -14,10 +17,10 @@ keep them consistent with the prop-timeline state-variant table. Avoid
 hard-cutting between the same shot size and the same angle (jump-cut feel),
 unless the boundary uses the tail-frame anchor (see rule 4 exemption).
 
-| Boundary | Light direction / color temperature | Per-subject costume & state | Prop positions & holder | Positions / seating | Time & weather | Shot-size transition |
-|---|---|---|---|---|---|---|
-| S1→S2 | *key from window-left, warm 3200K* | *CHAR1: same gray work uniform, dry; CHAR2: jacket now off* | *toolbox on table, held by CHAR1* | *CHAR1 seated center, CHAR2 standing right* | *dusk, indoor workshop* | *MS → CU (size change, no jump cut)* |
-| S2→S3 | | | | | | |
+| Boundary | Light direction / color temperature | Per-subject costume & state | Prop positions & holder | Positions / seating | Time & weather | Shot-size transition | Handoff method (SKILL Step 12 table) |
+|---|---|---|---|---|---|---|---|
+| S1→S2 | *key from window-left, warm 3200K* | *CHAR1: same gray work uniform, dry; CHAR2: jacket now off* | *toolbox on table, held by CHAR1* | *CHAR1 seated center, CHAR2 standing right* | *dusk, indoor workshop* | *MS → CU (size change, no jump cut)* | *hard cut (default)* |
+| S2→S3 | | | | | | | |
 
 Rules:
 1. One row per hard cut; every column gets a value — "same as before" is a
@@ -29,6 +32,13 @@ Rules:
    framing across a hard cut). **Exemption**: a boundary that uses the
    tail-frame reference anchor waives this rule — mark the Shot-size
    transition cell as「连续衔接边界」(continuous handoff boundary).
+5. Record the handoff method per boundary from the SKILL §4 Step 12 selection
+   table (v0.18.0; unique table, criterion = whether the next shot needs an
+   anchored character on screen): **hard cut** (default fallback) / **tail
+   frame → `first_image`** (no character / empty scene / scene transition;
+   pixel-exact seam, no identity needs) / **portraits + tail frame → omni
+   reference slots** (anchored characters; semantic-approximation seam,
+   identity pressed by the canonical portraits).
 
 ## Optional: CLI tail-frame reference anchor (kling40 extension, v0.15.0) [UNVERIFIED on 4.0 — pending 3s probe]
 
@@ -37,6 +47,15 @@ segment's final frame can be passed to `omni_ref_video` as an **additional
 reference image** — no dedicated tail-frame slot exists on the CLI (frame
 slots are API-only). Anchoring strength = reference-image level, weaker than
 a 4.5 pixel-level first_frame.
+
+**v0.18.0 row mapping**: this procedure serves selection-table **row 2**
+(anchored characters appear in the next shot). **Row 1** (no character /
+empty scene / scene transition) reuses the same frame-extraction procedure but
+passes the frame as `first_image` of the next `image_to_video` shot —
+pixel-exact seam, no identity needs; the maintainer used this approach in the
+2026-12-30 production cycle [FIELD 12-30 — method-use record; seam identity
+not observed/recorded → [UNVERIFIED], backfill at the next production
+handoff]. Full table: SKILL §4 Step 12.
 
 1. Extract the tail frame from the approved previous segment: pull candidate frames
    from the last 0.5s and pick the sharpest one (avoids motion blur / blinks / body

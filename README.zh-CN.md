@@ -2,13 +2,13 @@
 
 **把任意编码 agent，变成一位 Kling 4.0 / 4.0 Flash 视频导演。** 通用型设计——除歌舞剧外全类型适用——并以最难场景淬炼成型：多人真人身份锚定，漂移杀手。
 
-> 一条面向 AI agent 的视频制作工作流：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。**文档面经八轮外审加固（audited / review-hardened）**（对照官方在线文档实测、哈希校验快照、42 腿零积分冒烟套件）；**多人学说尚待实测验证**（已写死的 v1.0 验收门，预算 1,490 灵感值——见[端到端验证](#端到端验证)）。
+> 一条面向 AI agent 的视频制作工作流：故事 → 美术正典与参考 → 分镜 → 生成 → 版权结算 → QC → 漂移修复 → 语音 → 后期 → 合成，四道质量门层层把关，全文每条结论标注证据等级。**文档面经八轮外审加固（audited / review-hardened）**（对照官方在线文档实测、哈希校验快照、50 腿零积分冒烟套件）；**多人学说已经 2026-12-30 生产周期实跑验证**；升 v1.0 只差验收打分表归档（生产周期验收路径——见[端到端验证](#端到端验证)）。
 
 [English](README.md) | 简体中文
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.17%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.18%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-zh.gif?v=v0.17.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
+<p align="center"><img src="assets/banner-zh.gif?v=v0.18.0" alt="kling40-workflow — 12+1 阶段 AI 视频制作管线 · 4 道验收闸 · 赛博朋克信息流动画" width="900"></p>
 
 从一句话创意到一部完成的 Kling 4.0 / Flash 视频。你的 agent 负责跑完全程，你只在四道闸上拍板。
 
@@ -37,7 +37,7 @@ Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的�
 
 立项 → 剧本 → 美术正典与参考 → 分镜 → 输入帧 → 生成（先跑价格探针）→ **版权结算（Step 6b，紧跟每次生成）** → QC → 漂移修复 → 语音 → 后期 → 合成（长视频按 ≤30s 分段接力）。四道验收闸——**A** 剧本审 / **B** 参考与帧审 / **D** 成片 QC / **C** 终审——把质量责任层层锁死；Gate D `--human-approved` 只能由你本人看完实际成片后授予。[SKILL.md](SKILL.md) 是给 agent 的完整操作定义。
 
-流程里最昂贵的一课被写死为 **Rule 0（硬规则，零成本检查）**：多人身份锚定**只**存在于 `omni_ref_video`（参考图以 图片1..N 绑进提示词）与 Elements——绝不在 `image_to_video` 里，后者的 `first_image` 只是定格开场帧。我们自己的 29 秒演示正是死于此，代价 **290 灵感值**——人像被静默降格成一张静态首帧。这单真金白银的事故催生了提交前强制门（读 CLI 日志的 `提交 inputs` 行），也是 v1.0 验收门存在的原因。
+流程里最昂贵的一课被写死为 **Rule 0（硬规则，零成本检查）**：多人身份锚定**只**存在于 `omni_ref_video`（参考图以 图片1..N 绑进提示词）与 Elements——绝不在 `image_to_video` 里，后者的 `first_image` 只是定格开场帧。我们自己的 29 秒演示正是死于此，代价 **290 灵感值**——人像被静默降格成一张静态首帧。这单真金白银的事故催生了提交前强制门（读 CLI 日志的 `提交 inputs` 行）——它现在是每一次生产提交的强制检查。
 
 ### 2. 类型适配表：六类 × 三层规则开关
 
@@ -45,7 +45,7 @@ Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的�
 
 | 类型 | 状态 |
 |---|---|
-| 多人真人剧情（旗舰样板） | 学说已在 4.5 Preview 实证；4.0 实测待 v1.0 门 |
+| 多人真人剧情（旗舰样板） | 学说已在 4.5 Preview + 2026-12-30 生产周期实证（打分表归档待完成） |
 | 单人真人（vlog / 口播 / 单人剧情） | [UNVERIFIED]——骨架适用，学说未实测 |
 | 产品 / 广告 | [UNVERIFIED]——如「无文字」守卫在此**必须关**（包装文字正是需求） |
 | 空镜 / 场景 | [UNVERIFIED]——身份层改锚场景 |
@@ -71,7 +71,7 @@ Kling 相关仓库几乎都在回答「这句话怎么写」。本仓回答的�
 
 > 我想做一条 30 秒真人短片：深夜大排档五个朋友，一镜到底
 
-> ⚠ **[UNVERIFIED] 最难场景示例**：五主体 + 30 秒一镜到底 = 本仓最难场景，**4.0 上从未跑过**——这正是 v1.0 冻结验收门要验证的内容（见[端到端验证](#端到端验证)）。预期你的 agent 会先提出合规替选（硬切分镜表）再谈一镜到底。
+> ⚠ **[UNVERIFIED] 最难场景示例**：五主体 + 30 秒一镜到底 = 本仓最难场景，**4.0 上从未作为合成验证跑跑过**——学说的验证来自真实生产周期（见[端到端验证](#端到端验证)）。预期你的 agent 会先提出合规替选（硬切分镜表）再谈一镜到底。
 
 agent 按流程走完全程、每道闸向你拍板，任何付费提交前先跑价格探针。
 
@@ -80,7 +80,7 @@ agent 按流程走完全程、每道闸向你拍板，任何付费提交前先�
 零依赖（Python 3.10+ 标准库 + PATH 上的 [ffmpeg](https://ffmpeg.org)；`assemble_final.py render-text` 子命令另需 [Pillow](https://pypi.org/project/pillow/)）。先用零网络零积分冒烟套件验证整条工具链：
 
 ```bash
-# 42 腿冒烟套件：合成数据跑遍每件工具。零网络，零积分。
+# 50 腿冒烟套件：合成数据跑遍每件工具。零网络，零积分。
 python tests/smoke_test.py
 
 # SVG 分镜稿：镜头 JSON → 可视化分镜（自动分页、运镜符号）
@@ -146,8 +146,8 @@ ffmpeg 安装：**Windows**——从 [ffmpeg.org](https://ffmpeg.org) 下载构�
 |---|---|
 | 单条生成时长上限 | 4.0：3–30s · 4.0 Flash：3–20s |
 | 720p 单价 | 10 灵感值/秒（带 2 张参考图的 3s 探针 = 30 灵感值） |
-| v1.0 门探针顺序 | 3s × imageCount 2（≈60）**与** 3s × imageCount 1（≈30）——两项都跑、联合解读 |
-| v1.0 门总预算 | **1,490 灵感值**——已含每步主跑重跑 1 次与两项探针；全门最多 6 次付费提交 |
+| 验收路径 | **生产周期验收**（SKILL §4）——真实生产实跑 + 打分表归档；不设专用合成门预算 |
+| 待确认计费项 | 参考图单价与张数无关、imageCount>1 计费线性——随下一次生产/探针实扣确认 |
 | 灵感值单价 | 随会员档漂移——做预算前先重探 |
 
 > 4.0 在生成时选分辨率（720p / 1080p / 4K，HDR 需 1080p/4K），**没有草稿→升档两步管线**——那套（480p 草稿 → 1080p 正片）是 4.5 Preview 的低价路径。平台入口：可灵国际版 = [kling.ai](https://kling.ai) · 可灵中国版 = [klingai.com](https://klingai.com)；两版账号、积分池与定价相互独立——在哪个区发布，就在哪个区实测。
@@ -156,9 +156,9 @@ ffmpeg 安装：**Windows**——从 [ffmpeg.org](https://ffmpeg.org) 下载构�
 
 **现状：文档面经八轮外审加固；实测验证待做。** 具体来说——
 
-- **今日已验证，零积分**：42 腿冒烟套件跑遍 vendored 工具链（合成数据、零网络、全 PASS）；模板解析三件套验证（发布包 `parseFlags` 复跑 / 假 `kling` argv 分词 / 假模型名活体探针）；官方文档快照哈希对 manifest 核对；每次发布跑泄漏与清单审计。
-- **已用真金白银换来**：一次 **290 灵感值的错接线跑**——人像传进了 `image_to_video` 而不是 `omni_ref_video`，产出一张「冻结海报」。这一单事故直接催生了 Rule 0、强制 `提交 inputs` 提交前检查与 v1.0 验收门设计。
-- **待做——v1.0 门**：一次正确接线的 `omni_ref_video` 多角色实测（10s 接线验证 + 30s 单长镜漂移验证、评分事先冻结、压力拍参数写死、预算 1,490 灵感值、最多 6 次付费提交），验收判据写进 [SKILL.md §4](SKILL.md)。它通过之前，旗舰学说是一份「有文档的假设」——不是已演示的结果。**本仓目前没有 AI 生成样片**；第一条样片就是这道门的产出。
+- **今日已验证，零积分**：50 腿冒烟套件跑遍 vendored 工具链（合成数据、零网络、全 PASS）；模板解析三件套验证（发布包 `parseFlags` 复跑 / 假 `kling` argv 分词 / 假模型名活体探针）；官方文档快照哈希对 manifest 核对；每次发布跑泄漏与清单审计。
+- **已用真金白银换来**：一次 **290 灵感值的错接线跑**——人像传进了 `image_to_video` 而不是 `omni_ref_video`，产出一张「冻结海报」。这一单事故直接催生了 Rule 0 与强制 `提交 inputs` 提交前检查。
+- **已验证——生产周期验收路径（SKILL §4）**：多人学说的判定证据 = **2026-12-30 生产周期实跑**（真实人数、真实时长连续观察、压力拍自然发生、接线缺陷在生产中被抓出并闭环）。两步合成门（10s/30s 验证跑、写死预算）已于 v0.18.0 废止——对真实生产观察冗余。**升 v1.0 只差验收打分表归档——open human step**（用户本人 + 1 名未参与者独立打分取低、逐角色全片最差时刻 ≥4；agent 不代打分；模板 `templates/acceptance-scorecard.md`）。**本仓目前没有 AI 生成样片**；生产周期成片留私有归档（去项目化红线）。
 
 ## 文档
 
@@ -170,7 +170,7 @@ ffmpeg 安装：**Windows**——从 [ffmpeg.org](https://ffmpeg.org) 下载构�
 | [docs/release.md](docs/release.md) | 发布纪律：推送前检查、镜像同步清单、门面规则 |
 | [templates/](templates/) | 道具时间线 / 台词动作表 / 世界观圣经（即填即用） |
 | [templates/zh/](templates/zh/) | 中文版模板 |
-| [tests/smoke_test.py](tests/smoke_test.py) | 零网络零积分冒烟套件（42 腿） |
+| [tests/smoke_test.py](tests/smoke_test.py) | 零网络零积分冒烟套件（50 腿） |
 | [docs/official-snapshots/fetch.sh](docs/official-snapshots/fetch.sh) | 官方文档快照重抓 + 完整性报告（12 份可重抓 + 1 份仅本地） |
 | [fonts/README.md](fonts/README.md) | 内置 OFL 字体与许可出处 |
 | [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md) | 未来版本候选 |

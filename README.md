@@ -2,13 +2,13 @@
 
 **Turn any coding agent into a Kling 4.0 / 4.0 Flash video director.** General-purpose by design — every genre except song-and-dance musicals — and forged on the hardest case: multi-character live-action identity anchoring, the drift killer.
 
-> A production workflow for AI agents: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates, every claim tagged by evidence level. The **documents are audited / review-hardened** (measured against live official docs, hash-verified snapshots, a 42-leg zero-credit smoke suite, eight external-review cycles); the **multi-character doctrine is awaiting field validation** (the frozen v1.0 gate, budget 1,490 credits — see [End-to-end validation](#end-to-end-validation)).
+> A production workflow for AI agents: story → art bible & references → storyboard → generation → copyright settlement → QC → drift repair → sound → post → assembly, with four quality gates, every claim tagged by evidence level. The **documents are audited / review-hardened** (measured against live official docs, hash-verified snapshots, a 50-leg zero-credit smoke suite, eight external-review cycles); the **multi-character doctrine is field-proven by the 2026-12-30 production cycle**; v1.0 now awaits the archived acceptance scorecard (production-cycle path — see [End-to-end validation](#end-to-end-validation)).
 
 English | [简体中文](README.zh-CN.md)
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.17%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
+![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-v0.18%20draft-orange) ![Companion](https://img.shields.io/badge/companion-kling45--workflow-blueviolet)
 
-<p align="center"><img src="assets/banner-en.gif?v=v0.17.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
+<p align="center"><img src="assets/banner-en.gif?v=v0.18.0" alt="kling40-workflow — 12+1-stage AI video production pipeline with 4 quality gates, cyberpunk info-flow animation" width="900"></p>
 
 From a one-line idea to a finished Kling 4.0 / Flash video. Your agent runs the whole pipeline; you make the calls at four gates.
 
@@ -37,7 +37,7 @@ Prompting is a fraction of the work. The rest — command wiring, identity ancho
 
 Project setup → script → art bible & references → storyboard → inputs → generation (price probe first) → **copyright settlement (Step 6b, after every generation)** → QC → drift repair → sound → post → assembly (long videos chain ≤30s segments). Four acceptance gates — **A** script review / **B** refs & frames review / **D** film QC / **C** final review — lock quality layer by layer; Gate D `--human-approved` can only be granted by you, after watching the actual deliverable. [SKILL.md](SKILL.md) is the full operational definition.
 
-The workflow's most expensive lesson is encoded as **Rule 0 (hard rule, zero-cost check)**: multi-character identity anchoring exists **only** in `omni_ref_video` (references bound as 图片1..N) and Elements — never in `image_to_video`, whose `first_image` is just a frozen opening shot. Our own 29s demo died exactly this way and cost **290 credits** — the portraits silently degraded into a static first frame. That real-credit accident is why the pre-submission check (read the CLI log's `提交 inputs` line) is a mandatory gate, and why the frozen v1.0 acceptance gate exists at all.
+The workflow's most expensive lesson is encoded as **Rule 0 (hard rule, zero-cost check)**: multi-character identity anchoring exists **only** in `omni_ref_video` (references bound as 图片1..N) and Elements — never in `image_to_video`, whose `first_image` is just a frozen opening shot. Our own 29s demo died exactly this way and cost **290 credits** — the portraits silently degraded into a static first frame. That real-credit accident is why the pre-submission check (read the CLI log's `提交 inputs` line) is a mandatory gate on every submission.
 
 ### 2. A genre-adaptation table: six genres × three rule tiers
 
@@ -45,7 +45,7 @@ One pipeline skeleton; per-genre doctrine in a single table ([SKILL.md §4](SKIL
 
 | Genre | Status |
 |---|---|
-| Multi-character live-action drama (flagship) | doctrine field-proven on 4.5 Preview; 4.0 run pending the v1.0 gate |
+| Multi-character live-action drama (flagship) | doctrine field-proven on 4.5 Preview + the 2026-12-30 4.0 production cycle (scorecard archive pending) |
 | Solo live-action (vlog / narration / solo drama) | [UNVERIFIED] — skeleton applies, doctrine untested |
 | Product / advertising | [UNVERIFIED] — e.g. the "no text" guard is **disabled** here (packaging text is the point) |
 | Empty scenes / environments | [UNVERIFIED] — identity layers re-target scene anchoring |
@@ -71,7 +71,7 @@ Then say:
 
 > I want a 30-second live-action short: five friends at a late-night food stall, one continuous take
 
-> ⚠ **[UNVERIFIED] hardest-case example**: five subjects + one 30s continuous take is the single hardest scenario in this repo and **has never been run on 4.0** — it is exactly what the frozen v1.0 gate will validate ([End-to-end validation](#end-to-end-validation)). Expect your agent to propose the doctrine-compliant alternative (hard-cut shot list) before committing to a single take.
+> ⚠ **[UNVERIFIED] hardest-case example**: five subjects + one 30s continuous take is the single hardest scenario in this repo and **has never been run on 4.0 as a synthetic validation run** — the doctrine was validated by the real 2026-12-30 production cycle instead ([End-to-end validation](#end-to-end-validation)). Expect your agent to propose the doctrine-compliant alternative (hard-cut shot list) before committing to a single take.
 
 The agent runs the pipeline, asks for your sign-off at each gate, and probes prices before any paid submission.
 
@@ -80,7 +80,7 @@ The agent runs the pipeline, asks for your sign-off at each gate, and probes pri
 Zero-dependency (Python 3.10+ standard library + [ffmpeg](https://ffmpeg.org) on PATH; the `assemble_final.py render-text` subcommand additionally needs [Pillow](https://pypi.org/project/pillow/)). Verify the whole toolchain first with the zero-network, zero-credit smoke suite:
 
 ```bash
-# 42-leg smoke suite: runs every tool on synthetic data. Zero network, zero credits.
+# 50-leg smoke suite: runs every tool on synthetic data. Zero network, zero credits.
 python tests/smoke_test.py
 
 # SVG storyboard: shot JSON -> visual storyboard (auto pagination, camera glyphs)
@@ -147,8 +147,8 @@ Tooling note: generation goes through the official Kling CLI. The **MCP path is 
 |---|---|
 | Single-generation limit | 4.0: 3–30s · 4.0 Flash: 3–20s |
 | 720p price | 10 credits/second (3s probe with 2 reference images = 30 credits) |
-| v1.0 gate probe order | 3s × imageCount 2 (≈60) **and** 3s × imageCount 1 (≈30) — both run, jointly interpreted |
-| v1.0 gate total budget | **1,490 credits** — includes one rerun per main run and both probes; at most 6 paid submissions |
+| Acceptance path | **production-cycle acceptance** (SKILL §4) — real production run + archived scorecard; no dedicated synthetic gate budget |
+| Open price probes | per-reference-image pricing and imageCount>1 linearity — confirmed opportunistically on the next production/probe spend |
 | Credit prices | drift with membership tier — re-probe before budgeting |
 
 > 4.0 picks resolution at generation (720p / 1080p / 4K, HDR on 1080p/4K) and has **no draft→upscale tier** — that two-step pipeline (480p draft → 1080p final) is 4.5 Preview's affordability path. Platform portals: Kling international = [kling.ai](https://kling.ai) · Kling China = [klingai.com](https://klingai.com); accounts, credit pools and pricing are separate per region — probe the region you will actually publish in.
@@ -157,9 +157,9 @@ Tooling note: generation goes through the official Kling CLI. The **MCP path is 
 
 **Current status: documents audited / review-hardened; field validation pending.** Concretely —
 
-- **Validated today, zero credits**: 42-leg smoke suite over the vendored toolchain (synthetic data, zero network, all passing); template parse-validation trio (release-package `parseFlags` re-run / fake-`kling` argv tokenization / dummy-model live probe); official-doc snapshot hashes vs. manifest; leak and checklist audits on every release.
-- **Banked in real credits**: one **290-credit mis-wired run** — portraits passed to `image_to_video` instead of `omni_ref_video`, producing a frozen-poster video. This single accident produced Rule 0, the mandatory `提交 inputs` pre-submission check, and the v1.0 gate design.
-- **Pending — the v1.0 gate**: one correctly-wired `omni_ref_video` multi-character field run (10s wiring validation + 30s single-take drift validation, frozen scoring, stress beats with hard parameters, budget 1,490 credits, max 6 paid submissions), acceptance criteria written into [SKILL.md §4](SKILL.md). Until it passes, the flagship doctrine is a documented hypothesis — not a demonstrated result. There is **no AI-generated sample film in this repo yet**; the first one is what the gate produces.
+- **Validated today, zero credits**: 50-leg smoke suite over the vendored toolchain (synthetic data, zero network, all passing); template parse-validation trio (release-package `parseFlags` re-run / fake-`kling` argv tokenization / dummy-model live probe); official-doc snapshot hashes vs. manifest; leak and checklist audits on every release.
+- **Banked in real credits**: one **290-credit mis-wired run** — portraits passed to `image_to_video` instead of `omni_ref_video`, producing a frozen-poster video. This single accident produced Rule 0 and the mandatory `提交 inputs` pre-submission check.
+- **Validated in production — the acceptance path (SKILL §4)**: the multi-character doctrine is judged by the **2026-12-30 production cycle** (real cast, real duration, continuous observation, natural stress beats, wiring defect caught and closed in production). The two-step synthetic gate (10s/30s validation runs, frozen budget) was retired in v0.18.0 as redundant against real production observation. **What remains for v1.0 is the archived acceptance scorecard — an open human step** (the user + one non-participant score independently, take-the-lower, per-character worst moment ≥4; agents never score; template `templates/acceptance-scorecard.md`). There is **no AI-generated sample film in this repo yet**; the production cycle's films stay in private archives (de-projectization red line).
 
 ## Documentation
 
@@ -171,7 +171,7 @@ Tooling note: generation goes through the official Kling CLI. The **MCP path is 
 | [docs/release.md](docs/release.md) | Release discipline: pre-push checks, mirror sync checklist, facade rules |
 | [templates/](templates/) | Prop timeline / dialogue-action order / world bible (fill-in ready) |
 | [templates/zh/](templates/zh/) | Chinese versions of the templates |
-| [tests/smoke_test.py](tests/smoke_test.py) | Zero-network, zero-credit smoke suite (42 legs) |
+| [tests/smoke_test.py](tests/smoke_test.py) | Zero-network, zero-credit smoke suite (50 legs) |
 | [docs/official-snapshots/fetch.sh](docs/official-snapshots/fetch.sh) | Official-doc snapshot re-fetch + integrity report (12 refetchable + 1 local-only) |
 | [fonts/README.md](fonts/README.md) | Bundled OFL fonts and their license sources |
 | [ROADMAP.md](ROADMAP.md) | Future-release candidates |
