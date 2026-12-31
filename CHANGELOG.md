@@ -4,6 +4,26 @@ All notable changes to kling40-workflow. Version single source: `SKILL.md` front
 
 > **历史冻结声明（2026-12-29 v0.10.2 起；v0.11.0 统一表述）**：已发布条目与 release notes **原文不可改，只允许追加带日期的 errata**——历史条目中的数值为当时口径，现行值以 `SKILL.md` 为准（与 `docs/release.md`「版本节奏」节同一表述）。
 
+## [0.17.0] — 2026-12-31
+
+### Added — ROADMAP 点名待建三件落地：credit_probe.py + identity_binding.py + video_qc 画幅 assert；纯本地代码+文档，0 灵感值，未实测未生成
+
+- **`tools/credit_probe.py`（价格探针包装，§1 铁律工具化）**：子命令 `parse`——从 kling CLI 任务 JSON/日志解析 `creditsConsumed`（JSON 递归走键 + 文本正则双路），反推灵感值/秒（输出秒 = duration × imageCount，线性计费口径显式标注待门内双探针确认），与 §1 锚点对账输出偏差（4.0 720p = 10 灵感值/s [MEAS]；4.5 480p = 4 [MEAS]；3s 探针 ≈30 与 30s×imageCount 2 ≈600 两个门内探针锚点顺带折算；偏差 >±5% 判 MISMATCH 报批不自行加注）；未知档位（Flash / 4.0 1080p/4K）只报实测值、不对账（[UNVERIFIED]）。子命令 `run`——按 §4 模板 A 构造 3s 探针完整 argv + 预算估算，**默认 dry-run 只打印，显式 `--execute` 才真调 kling CLI**（防误触真跑）；未实测档位拒绝给估算数字；输出带 Rule 0 提醒（参考图只走 --image，禁 first_image/keyframe）。测试只喂 fixture 日志（0 灵感值），任何测试路径禁止真调 CLI。
+- **`tools/identity_binding.py`（角色清单 → 身份锁块）**：输入 JSON/YAML 角色清单（name / slot 槽位号 / type=face|product|scene|nonhuman / portrait=frontal|side / 可选颜色服饰逐项文案 / 可选 tail_frame / 可选台词节拍表 beats），输出五段（EN+zh 双语，示例去项目化：角色A/角色B）：① ACTIVE REFERENCES 声明段（每条 100% 一致保留句收尾）；② 每角色绑定句（§2 层1 口径：**外貌项未给就不写外貌，给了必须逐项一致** [FIELD 12-30]，四分型保留对象按 type 取）；③ 每拍 IDENTITY RE-ANCHORS 锚定句（§5 四分型模板逐字：人脸型/产品型/场景型/非人主体型）；④ 槽位预算核算（N 定妆+场景+尾帧 ≤10，image_1..image_10；超限按 v0.16.0 C6 取舍顺序警告：先撤侧面图、正面定妆永不撤 [UNVERIFIED—待探针验证]，给只含侧面的撤销清单 + 撤后重新编号提醒；撤完全部侧面仍不足则明确停下）；⑤ Rule 0 合规声明行（仅供 omni_ref_video 参考图槽接线，禁 first_image/keyframe_*，提交前核对「提交 inputs」行）。
+- **`tools/video_qc.py` 补画幅 assert（v0.11.0 规划项落地）**：确定性检查层新增 `expect.aspect_ratio`（如 "16:9"）——ffprobe width/height 实测比 vs 声明比（±2% 编码取整容差，方像素口径），不符 = 确定性 FAIL 不得降级（沿用 v1.1.6 fail-closed 收口：upscale_allowed=false、退出码 1、--human-approved 不放行）；无视频流照 v1.1.6 同款 FAIL；声明格式无法解析判 FAIL。provenance 头与 docstring 配置样例同步。证伪腿：画幅配置打 v0.16.0 旧工具 0 画幅行、不符片 INCOMPLETE 放行（旧版无此检查），新工具同配置确定性 FAIL（rc=1）。
+- **冒烟 +4 腿（46 → 50）**：credit_probe parse（单价 10/s + 偏差 0% / 漂移 +10% MISMATCH / Flash [UNVERIFIED]）、credit_probe run dry-run（完整 argv + 预算估算 30/600 锚点 + Rule 0 行 + 未知档位拒绝估算，零外呼零积分）、identity_binding（双人示例五段齐全 + 外貌两态口径 + 槽位 2/10 + 超限 C6 警告/撤销清单只含侧面/极端全正面停下）、video_qc 画幅（320x180 vs 16:9 一致 PASS / vs 1:1 不符 FAIL）。全部零网络零积分。
+- SKILL §7 现状改写（五件→六件，credit_probe/identity_binding 从「尚不存在」转「v0.17.0 交付」，手工解析探针步骤退役）+ §6 绑定块补生成工具指针；版本 +0.1（新工具属功能变更）；README 双语 Status 徽章与 banner `?v=` 随版 v0.17.0；ROADMAP 双语「Next」第 4 条（点名待建项）移入 Done 并随版 Status 行更新（v0.16.0 漏更的 Status 行 v0.15.0 一并订正）。
+
+### Fixed — 返修（verifybot 独立复验判 1 FAIL + 2 P2 + 1 P3 闭合；纯返修不 bump，版本仍 0.17.0）
+
+- **红线 6 泄露扫描 1 命中（P1）**：`tools/identity_binding.py` docstring 里「示例全部去项目化（角色A/角色B，零◯会项目信息）」一句命中敏感串 pattern——改写为「示例全部去项目化（角色A/角色B）」，旧措辞不在任何 tracked 文件留痕（含本条）。同轮把红线 6 敏感串扫描并入 `tools/selfcheck.sh`（新增泄漏⑤；pattern 串与 `docs/release.md`「泄露扫描命令」逐字节同步，全自排除写法故 selfcheck.sh 不自命中），此后这类漏洞由维护者回合一条命令拦下；`docs/release.md` 红线 6 节与发布步骤①同步标注。证伪腿：注入旧措辞 → selfcheck 泄漏⑤红 → 还原干净复跑 ALL GREEN。
+- **identity_binding 槽位号上界（P2-1）**：原 normalize 只查 `slot < 1`、预算段只比计数不比号码——`{"characters":[{"name":"角色A","slot":11}]}` 会报「1 / 10——在预算内」并把「图片11」写满五段（平台槽位只到 image_10）。§④ 预算核算改为「计数超限 ∨ 槽位号越界」双判：计数在预算内但 max(slot) > 10 时出「**C6 越界警告**」（重新编号为连续 image_1..M，撤图非必须、需撤仍按 C6 先撤侧面图）；计数超限路径行为与文案不变。zh/en 汇总行对越界输入不再报「在预算内」，改报越界与硬限值；main() 的 stderr WARNING 同步双判。
+- **identity_binding 槽位号整数校验（P2-2）**：`slot: 1.5` 原被 int() 静默截断成 1 且不告警——新增 `_slot_value()`：浮点/布尔/非数字一律显式报错（缺省/空串/0 回落自动编号，与旧 or 语义一致）；角色 slot 与 tail_frame.slot 同款处理。
+- **credit_probe parse 负时长（P3）**：`duration <= 0`（同族 `imageCount <= 0` 一并拦）显式报错，不再输出「实测单价 −10.00 灵感值/s」「预算折算 −600」类无意义数字。
+- 冒烟 50 腿数不变、覆盖加宽：credit_probe parse 腿增补负 duration / 负 imageCount 报错断言；identity_binding 腿增补 slot 11 越界（C6 越界警告 + 汇总行不报在预算内）与 slot 1.5 显式报错断言。全部零网络零积分。
+
+[0.17.0]: https://github.com/jacky510/kling40-workflow/releases/tag/v0.17.0
+
 ## [0.16.0] — 2026-12-31
 
 ### Fixed — Copilot 外审返修 C1–C8（MS Copilot 外审意见落地 + 2026-12-31 剧本复审更正令；SKILL 正文+双语模板+工具三面动，版本 +0.1）

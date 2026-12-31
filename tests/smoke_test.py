@@ -992,6 +992,176 @@ def main():
     print("PASS video_qc v1.1.9 M2 declaration missing-key -> early explicit rc=2 (no bare KeyError; "
           "prop_timeline[0] missing name & text_window missing start both named in the error)")
 
+    # ---------- v0.17.0：credit_probe / identity_binding / video_qc 画幅 assert（全部零网络零积分） ----------
+    # 28. credit_probe parse：fixture 任务 JSON（3s / 720p / 30 灵感值）→ 实测单价 10/s、§1 锚点偏差 0%；
+    #     单价漂移 fixture（33）→ MISMATCH；未知档位（Flash）→ [UNVERIFIED] 不对账
+    cp = os.path.join(TOOLS, "credit_probe.py")
+    fix = os.path.join(tmp, "probe-task.json")
+    json.dump({"task_status": "succeed", "task_result": {"model_name": "kling-video-v4_0",
+               "settings": {"resolution": "720p", "duration": "3"}, "creditsConsumed": 30}},
+              open(fix, "w", encoding="utf-8"))
+    r = subprocess.run([PY, cp, "parse", fix], capture_output=True, text=True)
+    assert r.returncode == 0, f"credit_probe parse FAIL: {r.stderr[-400:]}"
+    assert "实测单价       : 10.00 灵感值/s" in r.stdout, f"credit_probe rate missing: {r.stdout[-400:]}"
+    assert "预期 30 灵感值，实测 30，偏差 +0.00（+0.00%）→ 一致" in r.stdout, \
+        f"credit_probe anchor deviate wrong: {r.stdout[-500:]}"
+    assert "3s 探针锚点" in r.stdout and "600 灵感值" in r.stdout, \
+        f"credit_probe probe anchors missing: {r.stdout[-500:]}"
+    fix_drift = os.path.join(tmp, "probe-task-drift.json")
+    json.dump({"task_result": {"model_name": "kling-video-v4_0",
+               "settings": {"resolution": "720p", "duration": 3}, "creditsConsumed": 33}},
+              open(fix_drift, "w", encoding="utf-8"))
+    r = subprocess.run([PY, cp, "parse", fix_drift], capture_output=True, text=True)
+    assert r.returncode == 0 and "MISMATCH" in r.stdout and "+10.00%" in r.stdout, \
+        f"credit_probe drift case wrong: rc={r.returncode} {r.stdout[-400:]}"
+    fix_flash = os.path.join(tmp, "probe-task-flash.json")
+    json.dump({"task_result": {"model_name": "kling-video-v4_0_flash",
+               "settings": {"resolution": "720p", "duration": 3}, "creditsConsumed": 18}},
+              open(fix_flash, "w", encoding="utf-8"))
+    r = subprocess.run([PY, cp, "parse", fix_flash], capture_output=True, text=True)
+    assert r.returncode == 0 and "[UNVERIFIED]" in r.stdout and "实测单价       : 6.00 灵感值/s" in r.stdout \
+        and "MISMATCH" not in r.stdout, \
+        f"credit_probe unknown-tier case wrong: rc={r.returncode} {r.stdout[-400:]}"
+    # 返修 P3 边界（v0.17.0）：负 duration / 负 imageCount → 显式报错，绝不输出负单价/负预算
+    fix_neg = os.path.join(tmp, "probe-task-neg.json")
+    json.dump({"task_result": {"model_name": "kling-video-v4_0",
+               "settings": {"resolution": "720p", "duration": -3}, "creditsConsumed": 30}},
+              open(fix_neg, "w", encoding="utf-8"))
+    r = subprocess.run([PY, cp, "parse", fix_neg], capture_output=True, text=True)
+    assert r.returncode != 0 and "duration 必须 > 0" in (r.stderr + r.stdout) \
+        and "灵感值/s" not in r.stdout, \
+        f"negative duration must error loudly: rc={r.returncode} {r.stdout[-200:]} {r.stderr[-200:]}"
+    fix_negc = os.path.join(tmp, "probe-task-negcount.json")
+    json.dump({"task_result": {"model_name": "kling-video-v4_0",
+               "settings": {"resolution": "720p", "duration": 3}, "creditsConsumed": 30, "imageCount": -2}},
+              open(fix_negc, "w", encoding="utf-8"))
+    r = subprocess.run([PY, cp, "parse", fix_negc], capture_output=True, text=True)
+    assert r.returncode != 0 and "imageCount 必须 > 0" in (r.stderr + r.stdout), \
+        f"negative imageCount must error loudly: rc={r.returncode} {r.stdout[-200:]} {r.stderr[-200:]}"
+    print("PASS credit_probe parse (rate 10/s, anchor deviation +0.00 / drift +10% MISMATCH / Flash [UNVERIFIED] / "
+          "negative duration & imageCount rejected)")
+
+    # 29. credit_probe run：默认 dry-run——打印完整 argv + 预算估算 + Rule 0 提醒，绝不真调 CLI；
+    #     测试路径禁真调 kling（本腿零外呼：无 --execute，工具根本不 spawn 子进程）
+    r = subprocess.run([PY, cp, "run", "--model", "kling-video-v4_0", "--resolution", "720p",
+                        "--image", "charA.png", "--image", "charB.png"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"credit_probe run dry-run FAIL: {r.stderr[-400:]}"
+    assert "DRY-RUN" in r.stdout and "--execute" in r.stdout, f"dry-run marker missing: {r.stdout[-400:]}"
+    assert "kling omni_ref_video" in r.stdout and "--model kling-video-v4_0" in r.stdout \
+        and "--resolution 720p" in r.stdout and "--image charA.png" in r.stdout \
+        and "--image charB.png" in r.stdout, f"argv incomplete: {r.stdout[-600:]}"
+    assert "3 s × 1 条 × 10 灵感值/s = 30 灵感值" in r.stdout \
+        and "30s × imageCount 2 ≈ 600 灵感值" in r.stdout, f"estimate wrong: {r.stdout[-600:]}"
+    assert "first_image / keyframe" in r.stdout, "Rule 0 reminder missing"
+    # 未知档位 → 拒绝给估算数字（[UNVERIFIED]，先探后算）
+    r = subprocess.run([PY, cp, "run", "--model", "kling-video-v4_0_flash", "--resolution", "720p"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "拒绝给估算数字" in r.stdout and "灵感值/s =" not in r.stdout, \
+        f"unknown-tier estimate must be refused: {r.stdout[-400:]}"
+    print("PASS credit_probe run dry-run (full argv + budget estimate 30/600 anchors + Rule 0 line; "
+          "unknown tier refuses to estimate; no CLI spawned)")
+
+    # 30. identity_binding：双人示例五段齐全（① ACTIVE REFERENCES / ② 绑定句 / ③ 逐拍锚定 /
+    #     ④ 槽位核算 / ⑤ Rule 0）+ 外貌口径（给了逐项写、没给不写）+ 超限清单触发 C6 警告
+    ib = os.path.join(TOOLS, "identity_binding.py")
+    cast = os.path.join(tmp, "cast.json")
+    json.dump({"project": "示例（角色A/角色B）",
+               "characters": [
+                   {"name": "角色A", "type": "face", "slot": 1, "portrait": "frontal",
+                    "appearance": ["深蓝工装", "红色安全帽"]},
+                   {"name": "角色B", "type": "face", "slot": 2, "portrait": "frontal"}],
+               "beats": [{"time": "0–8秒", "action": "角色A 起立汇报", "active": ["角色A", "角色B"]}]},
+              open(cast, "w", encoding="utf-8"))
+    r = subprocess.run([PY, ib, cast], capture_output=True, text=True)
+    assert r.returncode == 0, f"identity_binding FAIL: {r.stderr[-400:]}"
+    for marker in ("① ACTIVE REFERENCES", "② 身份绑定句", "③ IDENTITY RE-ANCHORS",
+                   "槽位预算核算", "⑤ Rule 0 合规声明"):
+        assert marker in r.stdout, f"section missing: {marker}"
+    # 外貌口径：角色A 给了 → 逐项写；角色B 没给 → 不写外貌
+    assert "图片1=角色A：深蓝工装、红色安全帽。保持图片1相同的面容、发型与服装。" in r.stdout, \
+        f"appearance binding wrong: {r.stdout[-600:]}"
+    assert "图片2=角色B。保持图片2相同的面容、发型与服装。" in r.stdout, \
+        f"no-appearance binding wrong: {r.stdout[-600:]}"
+    # 逐拍锚定句（四分型·人脸型模板逐字）
+    assert "0–8秒：图片1（角色A，保持相同面容、发型与服装）角色A 起立汇报" in r.stdout \
+        and "0–8秒：图片2（角色B，保持相同面容、发型与服装）角色A 起立汇报" in r.stdout, \
+        f"per-beat anchors wrong: {r.stdout[-600:]}"
+    # 槽位核算 + Rule 0 行
+    assert "**2 / 10**" in r.stdout and "omni_ref_video" in r.stdout and "first_image" in r.stdout, \
+        f"slot budget / Rule 0 line wrong: {r.stdout[-600:]}"
+    # 超限：5 人 ×（正面+侧面）= 10 + 尾帧 = 11 → C6 警告（先撤侧面、正面永不撤、[UNVERIFIED]、重编号提醒）
+    cast_over = os.path.join(tmp, "cast-over.json")
+    chars, s = [], 1
+    for i in range(5):
+        chars.append({"name": f"角色{chr(65 + i)}", "type": "face", "slot": s, "portrait": "frontal"}); s += 1
+        chars.append({"name": f"角色{chr(65 + i)}侧", "type": "face", "slot": s, "portrait": "side"}); s += 1
+    json.dump({"characters": chars, "tail_frame": {"slot": 11}}, open(cast_over, "w", encoding="utf-8"),
+              ensure_ascii=False)
+    r = subprocess.run([PY, ib, cast_over], capture_output=True, text=True)
+    assert r.returncode == 0 and "C6 超限警告" in r.stdout and "**11 / 10**" in r.stdout, \
+        f"over-budget warning missing: rc={r.returncode} {r.stdout[-400:]}"
+    assert "先撤侧面图" in r.stdout and "正面定妆照永不撤" in r.stdout and "[UNVERIFIED—待探针验证]" in r.stdout \
+        and "重新编号" in r.stdout, f"C6 drop-order text wrong: {r.stdout[-600:]}"
+    # 撤销清单只含侧面（image_2=角色A侧），不含任何正面
+    assert "image_2=角色A侧（side）" in r.stdout, f"drop list wrong: {r.stdout[-600:]}"
+    assert "正面）" not in r.stdout.split("建议撤销清单")[1].splitlines()[0], \
+        "frontal portrait must never appear in the drop list"
+    # 极端超限（12 个全正面）→ 无侧面可撤，明确停下
+    cast_over2 = os.path.join(tmp, "cast-over2.json")
+    json.dump({"characters": [{"name": f"角色{i}", "type": "face", "slot": i, "portrait": "frontal"}
+                              for i in range(1, 13)]}, open(cast_over2, "w", encoding="utf-8"),
+              ensure_ascii=False)
+    r = subprocess.run([PY, ib, cast_over2], capture_output=True, text=True)
+    assert r.returncode == 0 and "没有可撤的侧面图" in r.stdout and "正面定妆照永不撤" in r.stdout, \
+        f"all-frontal over-budget case wrong: {r.stdout[-400:]}"
+    # 返修 P2-1/P2-2 边界（v0.17.0）：计数在预算内但槽位号 11 → C6 越界警告（汇总行不再报「在预算内」）；
+    # slot 1.5 浮点 → 显式报错，不再被 int() 静默截断成 1
+    cast_range = os.path.join(tmp, "cast-range.json")
+    json.dump({"characters": [{"name": "角色A", "type": "face", "slot": 11, "portrait": "frontal"}]},
+              open(cast_range, "w", encoding="utf-8"), ensure_ascii=False)
+    r = subprocess.run([PY, ib, cast_range], capture_output=True, text=True)
+    assert r.returncode == 0 and "C6 越界警告" in r.stdout and "image_11" in r.stdout \
+        and "重新编号" in r.stdout and "——在预算内" not in r.stdout and "图片11" in r.stdout, \
+        f"slot-number out-of-range case wrong: rc={r.returncode} {r.stdout[-400:]}"
+    cast_float = os.path.join(tmp, "cast-float.json")
+    json.dump({"characters": [{"name": "角色A", "type": "face", "slot": 1.5, "portrait": "frontal"}]},
+              open(cast_float, "w", encoding="utf-8"), ensure_ascii=False)
+    r = subprocess.run([PY, ib, cast_float], capture_output=True, text=True)
+    assert r.returncode != 0 and "必须是整数" in (r.stderr + r.stdout), \
+        f"float slot must error loudly: rc={r.returncode} {r.stdout[-200:]} {r.stderr[-200:]}"
+    print("PASS identity_binding (five sections + appearance caliber + slot budget 2/10 + "
+          "C6 over-budget warning: side-only drop list, frontal never dropped, renumber note; "
+          "slot-number out-of-range -> C6 renumber warning, float slot rejected)")
+
+    # 31. video_qc 画幅 assert（v0.17.0）：一致 PASS / 不一致 FAIL（确定性 FAIL 不得降级）
+    for name, ar, want_pass in (("qc-ar-pass", "16:9", True), ("qc-ar-fail", "1:1", False)):
+        cfg_ar = os.path.join(tmp, f"{name}.json")
+        json.dump({"video": color, "outdir": os.path.join(tmp, name),
+                   "expect": {"duration": [1.5, 2.5], "aspect_ratio": ar}, "sample_times": []},
+                  open(cfg_ar, "w", encoding="utf-8"))
+        r = subprocess.run([PY, os.path.join(TOOLS, "video_qc.py"), cfg_ar],
+                           capture_output=True, text=True)
+        line = [ln for ln in r.stdout.splitlines() if "画幅" in ln]
+        assert line and f"声明 {ar}" in line[0], f"aspect line missing for {ar}: {r.stdout[-400:]}"
+        if want_pass:
+            # 确定性 ALL PASS + 未人工验收 → 顶层 INCOMPLETE（rc=2），画幅行 PASS
+            assert r.returncode == 2 and "DETERMINISTIC: ALL PASS" in r.stdout and "  [PASS] 画幅" in line[0], \
+                f"aspect PASS leg wrong: rc={r.returncode} {r.stdout[-400:]}"
+            vda = json.loads(r.stdout.strip().splitlines()[-1])
+            assert vda["deterministic"] == "PASS" and vda["status"] == "INCOMPLETE", \
+                f"aspect PASS verdict wrong: {vda}"
+        else:
+            # 比例不符 = 确定性 FAIL（rc=1、deterministic FAIL、upscale_allowed=False——不得降级）
+            assert r.returncode == 1 and "DETERMINISTIC: FAIL" in r.stdout and "  [FAIL] 画幅" in line[0], \
+                f"aspect FAIL leg wrong: rc={r.returncode} {r.stdout[-400:]}"
+            vda = json.loads(r.stdout.strip().splitlines()[-1])
+            assert vda == {"status": "FAIL", "deterministic": "FAIL", "vision": "SKIPPED",
+                           "human_review": "PENDING", "upscale_allowed": False,
+                           "proceed_allowed": False}, f"aspect FAIL verdict mismatch: {vda}"
+    print("PASS video_qc aspect_ratio assert (16:9 on 320x180 -> deterministic PASS; 1:1 -> "
+          "deterministic FAIL rc=1, no downgrade)")
+
     # ---------- v0.12.0 vendoring provenance（kling40 适配自证） ----------
     # V1. 五件 vendored 工具头必须带 provenance 标记（来源仓 + 来源 commit 钉死）
     for _tool in ("storyboard_svg.py", "video_qc.py", "title_overlay.py",

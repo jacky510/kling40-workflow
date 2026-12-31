@@ -6,7 +6,8 @@
 # 内容：
 #   ① 冒烟套件（python tests/smoke_test.py，零网络零积分）
 #   ② 泄漏 grep（大小写不敏感；环境无 PCRE 时回退 grep -E + grep -v 组合；
-#      裸名/昵称族（公开账号 jacky510 白名单）/邮箱/内网主机名/内部卡号/本机路径）
+#      裸名/昵称族（公开账号 jacky510 白名单）/邮箱/内网主机名/内部卡号/本机路径；
+#      v0.17.0 返修起追加泄漏⑤：红线 6 敏感串扫描，pattern 与 docs/release.md「泄露扫描命令」逐字节同步）
 #   ③ 镜像清单一致性自检（docs/release.md「清单一致性自检」①② 两段，各 0 行为过）
 # 坐标纪律：一律对当前 HEAD / 工作区态执行（docs/release.md 写死），不得拿历史 commit 跑。
 # 本脚本自身是 tracked 文件：所有 pattern 用自排除写法（如 [j]cky、use[r]s），保证 grep 不自命中。
@@ -42,6 +43,22 @@ if [ -n "$HN" ]; then
   if git grep -nIiF -- "$HN"; then echo "泄漏④命中：内网主机名"; fail=1; else echo "内网主机名（${HN}）: 0 命中"; fi
 else
   echo "内网主机名: 环境变量为空，跳过该行"
+fi
+
+# 泄漏⑤（v0.17.0 返修并入）：红线 6 敏感串扫描——pattern 串与 docs/release.md「泄露扫描命令」逐字节同步，
+# 全部自排除写法（末字符 [x] 括号转义），故本文件不自命中；命中即红，零命中（grep rc=1）通过。
+# 官方快照目录豁免同 release.md。此腿防「泄漏 grep 只盖裸名/卡号/主机名、红线 6 命中漏网」复发。
+RL6_PAT='年[会]|真英[雄]|年终评[选]|安[检]|办公[楼]|SEAGA[TE]|金色长卷[发]|锁子[甲]|方框眼[镜]|I can do this all da[y]|今天评年度真英[雄]|V[P][^a-zA-Z]|DEV[1][^0-9]|five characte[r]s|the other four portrait[s]|four unanchored face[s]|\bTho[r]\b|\bIron Ma[n]\b|\bCaptain Ameri[c]a\b|\bBlack Wido[w]\b|\bWand[a]\b|\bLok[i]\b'
+git grep -n -I -i -E -- "$RL6_PAT" -- . ':!docs/official-snapshots'
+rl6_rc=$?
+if [ "$rl6_rc" -eq 0 ]; then
+  echo "泄漏⑤命中：红线 6 敏感串（命中行见上）——改写为通用示例后复扫"
+  fail=1
+elif [ "$rl6_rc" -eq 1 ]; then
+  echo "红线 6 敏感串: 0 命中"
+else
+  echo "泄漏⑤：扫描命令异常（rc=$rl6_rc）"
+  fail=1
 fi
 
 echo "== [3/3] 镜像清单一致性自检（docs/release.md「清单一致性自检」①②）=="

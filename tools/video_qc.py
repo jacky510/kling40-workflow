@@ -1,6 +1,9 @@
 # ============================================================================
 # Vendored into kling40-workflow from kling45-workflow @ 25e3086 (v1.2.1), 2026-12-29.
 # 适配说明（kling40）：无代码改动（仅加 provenance 头）；docstring 注释中的上游内部验收卡号已摘除（泄漏门：内部卡号不进被跟踪文件）。docstring 中 qc-demo45.json / examples/zhzhen45 等为上游示例路径（本仓暂无 examples/，待实测产出物策展后再建）；SKILL §6 计划的「画幅 assert」确定性扩展未随本卡实现——留作 v1.0 gate 前置项（见 ROADMAP）。
+# v0.17.0（kling40 卡实现）：上述「画幅 assert」前置项落地——expect.aspect_ratio（如 "16:9"）进确定性检查层：
+#   ffprobe width/height 实测比 vs 声明比（±2% 容差，编码取整/裁边），不符 = 确定性 FAIL（不得降级，
+#   沿用 v1.1.6 fail-closed 收口：upscale_allowed=false、退出码 1）；无视频流时照 v1.1.6 同款 FAIL。
 # v0.13.0 适配（本仓返修）：docstring 增补 upscale_allowed 语义说明（kling40 内 = 可进入 Step 8/12 推进管线，与 4.5 draft→upscale 升档无关）；qc-verdict 新增语义中立别名 proceed_allowed（与 upscale_allowed 同值）；两处注释的内部验收称呼改「独立验收」（公开文件去内部称呼，泄漏门同源纪律）。
 # v0.14.0 适配：新增 intended_effects / EXEMPTABLE_KEYS（本仓分叉，上游 kling45 冻结未同步）——风格化影片的设计内特效豁免：命中确凿关键词全部属于豁免集合时降级 review（待复核，不计入 FAIL），不可豁免关键词（解剖/黑屏/水印类）优先判 defect。
 # 除上述适配点与下述 v0.14.0 分叉外与上游逐字节一致；上游本体更新时按本 provenance 头重新 diff。
@@ -96,6 +99,7 @@ qc 配置结构：
   "expect": {
     "duration": [44.5, 46.0],          // 秒区间
     "min_resolution": [1900, 1070],    // 宽高下限
+    "aspect_ratio": "16:9",            // 可选（v0.17.0）：声明画幅 vs ffprobe 实测比，不符=确定性 FAIL 不得降级
     "audio": true
   },
   "content_end": 45.1,                  // 可选：正片结束秒；t ≥ 此值的抽帧视为平台片尾标识卡，缺陷指控降为「待复核」
@@ -1005,6 +1009,25 @@ def _qc_run(cfg_path, args, ctx):
             det.append((f"分辨率 {w}x{h} ≥ {mw}x{mh}", w >= mw and h >= mh))
     if exp.get("audio"):
         det.append((f"音轨在位（has_audio={info['has_audio']}）", info["has_audio"]))
+    # 画幅断言（v0.17.0，确定性层）：expect.aspect_ratio 声明（如 "16:9"）vs ffprobe width/height 实测比。
+    # 不符 = FAIL 不得降级——确定性 FAIL 已被 v1.1.6 收口锁死（upscale_allowed=false、退出码 1、
+    # --human-approved 不放行），此处不做任何「降级为警告」的旁路。
+    # 容差 ±2%：编码器取整/裁边（如 1280x720 vs 16:9 偏差 0；±1px 在 720p 约 0.14%），不放宽声明语义。
+    # 按方像素（square SAR）读 width/height——kling 输出 MP4 为方像素；非方像素 SAR 输入不在本仓范围。
+    if "aspect_ratio" in exp:
+        if not has_video:
+            det.append(("无视频流（纯音频文件）→ 画幅检查 FAIL", False))
+        else:
+            w, h = info["video"].get("width", 0), info["video"].get("height", 0)
+            declared = str(exp["aspect_ratio"]).strip()
+            try:
+                rw, rh = (float(x) for x in declared.replace("：", ":").split(":"))
+                target = rw / rh
+                actual = (w / h) if h else 0.0
+                ok = h > 0 and abs(actual - target) / target <= 0.02
+                det.append((f"画幅 {w}x{h}（实测 {actual:.4f}）≈ 声明 {declared}（{target:.4f}，容差 ±2%）", ok))
+            except (ValueError, ZeroDivisionError):
+                det.append((f"画幅声明无法解析（应为 W:H，如 \"16:9\"）：{declared!r} → FAIL", False))
     # 镜头切换检测（确定性，依赖视频流）：scene 阈值 0.12，报告切点；expect_cuts=0（单镜头连续）时切点即 FAIL；
     # v1.1.6：ffmpeg 非零退出 → RuntimeError（走 INCOMPLETE 路径），杜绝「ffmpeg 挂了 → cuts=[] → 误 PASS」
     import re as _re
