@@ -9,7 +9,7 @@
 #   ③ 文末新增 vendoring provenance 三腿（V1–V3）钉住适配落地。
 # 文中 v1.1.x 版本注记指上游工具的版本演进史（= vendored 代码的行为文档），原样保留。
 """Smoke tests: run each tool on synthetic data. Zero network, zero credits."""
-import json, os, subprocess, sys, tempfile
+import contextlib, io, json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -422,6 +422,27 @@ def main():
         f"豁免项不得落在 defects 列表: {json.dumps(repv.get('defects'), ensure_ascii=False)[:300]}"
     vqc.call_vision_with_retry = _real_call
     print("PASS video_qc v0.14.0-b 豁免降级：配置 intended_effects 后「人物重影」降 review（待复核，顶层不因它 FAIL、落 review 不落 defects）；模型回包声明 level=defect 同样适用降级")
+
+    # v0.16.0 C7：豁免空集不再静默——intended_effects 非空但算出的豁免集合为空 → 打印一行警告
+    # （配置只含不可豁免词「多余手指畸形」→ 豁免集合空；mock 回「人物重影」defect → 无豁免照判 FAIL）
+    odw = os.path.join(tmp, "qc-warn")
+    qcfgw = os.path.join(tmp, "qc-warn.json")
+    json.dump({"video": tvid, "outdir": odw, "intended_effects": ["多余手指畸形的搞笑镜头"],
+               "expect": {"duration": [3.0, 4.0]}, "sample_times": [0.5],
+               "extra_checks": ["画面中有角色"]},
+              open(qcfgw, "w", encoding="utf-8"))
+    vqc.call_vision_with_retry = _mock_call_effects()
+    _buf = io.StringIO()
+    with contextlib.redirect_stdout(_buf):
+        rc = vqc.main(qcfgw, _qc_args(qcfgw, True))
+    vqc.call_vision_with_retry = _real_call
+    _out = _buf.getvalue()
+    assert "豁免集合为空" in _out and "未生效" in _out, \
+        f"intended_effects 非空但豁免集合为空 → 必须打印警告行: {_out[-600:]}"
+    vdxw = json.load(open(os.path.join(odw, "qc-verdict.json"), encoding="utf-8"))
+    assert rc == 1 and vdxw["status"] == "FAIL", \
+        f"无豁免生效时「人物重影」必须照判 defect（顶层 FAIL rc=1）: rc={rc} {vdxw}"
+    print("PASS video_qc v0.16.0-a 豁免空集警告：intended_effects 非空但豁免集合为空 → 打印一行警告（豁免未生效不再静默）；未命中豁免词的 defect 照判 FAIL")
 
     # ffprobe 失败分支（v1.1.3）：素材缺失/损坏 → 友好报错（含路径）+ 退出码 2，禁止裸 traceback
     qcfg5 = os.path.join(tmp, "qc5.json")

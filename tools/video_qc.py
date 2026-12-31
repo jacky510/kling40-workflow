@@ -476,7 +476,9 @@ HEDGE_KEYS = ("疑似", "需复核", "建议", "可能", "待确认", "需确认
 def compute_exempt_set(cfg):
     """v0.14.0：由配置 intended_effects（设计内特效的中文描述列表）计算本次运行的豁免集合——
     EXEMPTABLE_KEYS 中出现在任何一条 intended_effects 文本里的关键词加入豁免集合。
-    不可豁免关键词即使写进 intended_effects 也不会进入豁免集合（fail-closed）。"""
+    不可豁免关键词即使写进 intended_effects 也不会进入豁免集合（fail-closed）。
+    v0.16.0：调用点在「intended_effects 非空但算出的豁免集合为空」时打印一行警告——
+    防「以为豁免生效实际没生效」的静默坑（外审者本人已踩过）。"""
     effects = cfg.get("intended_effects") or []
     texts = [str(t) for t in effects]
     return {k for k in EXEMPTABLE_KEYS if any(k in t for t in texts)}
@@ -731,6 +733,11 @@ def run_auto_vision(cfg, frames, tiles, key, base_url, model, workers, max_side,
     if _exempt:
         print("  [vision] intended_effects 豁免关键词: " + "、".join(sorted(_exempt))
               + "（命中项降级待复核，不可豁免词优先判 defect）")
+    elif cfg.get("intended_effects"):
+        # v0.16.0 C7：豁免空集不再静默——配置了 intended_effects 却没有任何豁免生效时必须喊出来
+        print("  [vision] 警告：intended_effects 已配置 %d 条但豁免集合为空——EXEMPTABLE_KEYS（撕裂/重影/鬼影）"
+              "均未以字面子串出现在 intended_effects 文本中，豁免实际未生效（不可豁免词写进 intended_effects 也不生效）"
+              % len(cfg.get("intended_effects")))
     defects, review = [], []
 
     def triage(x, prefix, r, default):

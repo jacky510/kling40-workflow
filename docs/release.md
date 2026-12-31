@@ -9,6 +9,19 @@
 3. 凭据零入库：API key 等凭据只在本机 secrets 目录与本地 `.env`，任何情况下不进对话/文档/git。提交前抽查（tracked 文件，可执行）：`git grep -niE "bearer [a-z0-9]{20,}"` 须 0 命中；散文中出现环境变量名（如 `KLING_API_KEY`）不算命中。快照自 v0.9.1 起不入库，不再涉及快照内占位符。
 4. `docs/official-snapshots/` 是 DOC 证据链，**自 v0.9.1 起不入库**（版权考量，2026-12-29 拍板）：本地保留，`fetch.sh` 提供与文件一一对应的官方 URL 重抓命令；完整性清单见 SKILL §9（仅公开哈希/字节数）。
 5. **每张改动卡合入 main 前，须有一张验收卡 PASS；无验收卡不得发布。**
+6. **发布前泄露扫描零命中（2026-12-30 起，硬门）**：公开镜像同步（及每次发布）前必须跑敏感串扫描（命令见下节「泄露扫描命令」），**零命中才可发布**；官方文档快照（`docs/official-snapshots/`，Kling 官方公开内容，不入库）豁免。命中即改写为与项目无关的通用示例；已发布 notes / CHANGELOG 历史条目受历史冻结政策约束，只允许追加带日期 errata，不改原文。
+
+## 泄露扫描命令（2026-12-30 起，随红线 6 执行）
+
+```bash
+# 敏感串扫描（零命中=通过；-I 跳过二进制；pattern 一律自排除写法，避免本文件自命中）：
+git grep -n -I -i -E "年[会]|真英[雄]|年终评[选]|安[检]|办公[楼]|SEAGA[TE]|金色长卷[发]|锁子[甲]|方框眼[镜]|I can do this all da[y]|今天评年度真英[雄]|V[P][^a-zA-Z]|DEV[1][^0-9]|five characte[r]s|the other four portrait[s]|four unanchored face[s]|\bTho[r]\b|\bIron Ma[n]\b|\bCaptain Ameri[c]a\b|\bBlack Wido[w]\b|\bWand[a]\b|\bLok[i]\b" -- . ':!docs/official-snapshots'
+```
+
+- 零命中（grep 退出码 1）= 通过；命中 = 改写为通用示例后复扫。
+- cast-count 类旧文本（含人数措辞的角色表述旧串）同样命中=红；该族 pattern 自排除写法（末字符 `[r]` 式括号转义），本文件不自命中。
+- `定妆照` 为通用制作术语（角色参考照），不在扫描范围、不整改。
+- 影片角色名模式组（Th[o]r / Iron Ma[n] / Captain Ameri[c]a / Black Wido[w] / Wand[a] / Lok[i]）一律带 `\b` 词边界自排除写法：实测 `author`/`AUTHORS`/`authorization` 子串零误报 [MEAS]；若出现命中（影片角色名本体）才计红。
 
 ## 版本节奏
 
@@ -35,7 +48,7 @@
   comm -23 <(git -C ../kling45-workflow ls-files | sort) <(git ls-files | sort)
   ```
 
-  实测差集共 **25 项**（2026-12-29，kling45-workflow @ `25e3086`），逐项策略：
+  实测差集共 **27 项**（2026-12-30 复测，kling45-workflow @ `2058f9e`；2026-12-29 首测 25 项 @ `25e3086`，差额 = 姊妹仓 v1.3.0（`585757b`，2026-12-30）新增 gen-prompt 模板两件），逐项策略：
   - `assets/generate_banner.py` → 本仓落位 `tools/generate_banner.py`（已 vendored 并适配本仓，路径不同，非缺失）；
   - `docs/history/interaction-design.md` → 姊妹仓特有结构（交互设计史）——**有意省略**：本仓无对应交互设计史，相关经验已并入 SKILL §8 [EXT] 段；
   - `docs/history/interaction-flow-v7.html` → 姊妹仓特有结构（交互流程稿）——**有意省略**：同上，本仓无对应流程稿；
@@ -45,8 +58,9 @@
   - `docs/release-notes-v1.1.8.md`、`docs/release-notes-v1.1.9.md`、`docs/release-notes-v1.2.0.md` → 姊妹仓自身版本序列；本仓有自己的 `docs/release-notes-v0.9.x–v0.12.x.md` 序列，非缺口；
   - `examples/cat10/assemble-r2.json`、`examples/cat10/cat10-r2-final.mp4`、`examples/cat10/qc-r2.json`、`examples/cat10/script.md`、`examples/cat10/storyboard.json`（5 件）→ `examples/` 整目录**有意省略**（v0.12.0 结论：待本仓实测产出物策展后再定）；
   - `examples/zhzhen45/README.md`、`examples/zhzhen45/canon-1.jpg`、`examples/zhzhen45/canon-2.jpg`、`examples/zhzhen45/first-frame.jpg`、`examples/zhzhen45/gen-prompt-45s-r1.txt`、`examples/zhzhen45/gen-prompt-45s-r2.txt`、`examples/zhzhen45/qc-freezes.json`、`examples/zhzhen45/style-test-inkwash.jpg`、`examples/zhzhen45/tail-frame.jpg`（9 件）→ 同上，`examples/` 有意省略。
+  - `templates/gen-prompt-template.md`、`templates/zh/gen-prompt-template.md`（2 件）→ 姊妹仓特有结构（生成 prompt 六段式模板，v1.3.0 `585757b` 新增）——**有意省略**：本仓生成 prompt 结构由 SKILL §5（API 参数）与既有四件模板（对话动作/道具时间线/分段交接/世界观圣经）承载，暂无独立 gen-prompt 模板；若后续需复用六段式口径再评估落位。
 
-  计数核对：1（banner）+ 2（history）+ 2（pipeline）+ 2（pitfalls）+ 1（style-library）+ 3（notes）+ 14（examples）= **25**。**维护纪律**：姊妹仓新增/删除 tracked 文件时，必须同批更新本清单与项数，不得静默缺失——首次对照结论（v0.11.0）按类点名 `ROADMAP*`/`pipeline*`/`pitfalls*` 而漏列 `docs/history/`×2 与 `docs/style-library-draft.md`，即此教训（`ROADMAP*` 已于 v0.12.0 落库，不再出现在差集）。
+  计数核对：1（banner）+ 2（history）+ 2（pipeline）+ 2（pitfalls）+ 1（style-library）+ 3（notes）+ 2（gen-prompt 模板）+ 14（examples）= **27**。**维护纪律**：姊妹仓新增/删除 tracked 文件时，必须同批更新本清单与项数，不得静默缺失——首次对照结论（v0.11.0）按类点名 `ROADMAP*`/`pipeline*`/`pitfalls*` 而漏列 `docs/history/`×2 与 `docs/style-library-draft.md`，即此教训（`ROADMAP*` 已于 v0.12.0 落库，不再出现在差集）。
 
 > **私有备份备忘**：`docs/private-notes-ip-probes.md`（版权探针实测，不入库）为单点风险——需维护者**私有备份**（实际备份操作与路径由维护者自持，不在公开仓写路径）。
 

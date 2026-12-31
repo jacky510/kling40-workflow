@@ -2,7 +2,7 @@
 
 # World Bible Template
 
-Fill in once per project, then copy **verbatim** into every generation prompt. Canon wording admits no synonyms — models drift on paraphrase. 简体中文：[zh/world-bible-template.md](zh/world-bible-template.md)
+Fill in once per project, then copy **verbatim** into every generation prompt. Canon wording admits no synonyms — models drift on paraphrase. Appearance-text exception [FIELD 12-30]: appearance wording may be omitted, or if written must match the canonical reference photo item by item (measured: prompt text inconsistent with the reference photos biases the anchoring; writing appearance text per se was never proven harmful). 简体中文：[zh/world-bible-template.md](zh/world-bible-template.md)
 
 Example values come from a fictional demo project (*Star Courier* — courier on an outpost base); replace with your own.
 

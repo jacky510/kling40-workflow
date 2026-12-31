@@ -1,7 +1,7 @@
 ---
 name: kling40-workflow
 description: "General-purpose Kling 4.0 / 4.0 Flash video production workflow — all genres except song-and-dance musicals. Forged on the hardest case: multi-character live-action identity anchoring (the flagship doctrine / hardest-case template, not a repo boundary). Built on official docs (fetched 2026-12-28/29), CLI-measured parameters, and one field-test cycle. Draft — field validation in progress."
-version: 0.14.1
+version: 0.16.0
 license: MIT
 compatibility: Claude Code / Codex / Cursor / Gemini CLI / Hermes Agent / any skill-capable agent
 ---
@@ -82,14 +82,14 @@ Key facts: **reference images do NOT double billing — only input VIDEOS do** [
 
 Mechanism [HYPOTHESIS — community-consistent reconstruction, not officially documented]: Kling jointly generates the whole clip; the first frame (4.5) or reference images (4.0) are the only pixel evidence of identity. **Any entity that leaves frame, is occluded, or is far from camera loses its pixel evidence — its reappearance is a fresh generation from prompt semantics alone** (faces get re-invented). Within one clip, identity is enforced by spatio-temporal attention to the conditioning frames; attention dilutes with clip length, motion complexity, and small face area.
 
-**Field symptom [FIELD, 4.5]**: five characters, one full-length single take, faces drifted far from定妆 references by the end; sampled-frame QC (1fps grid) missed the in-motion drift — the human full-watch caught it.
+**Field symptom [FIELD, 4.5]**: multi-character, one full-length single take, faces drifted far from定妆 references by the end; sampled-frame QC (1fps grid) missed the in-motion drift — the human full-watch caught it.
 
 **Rule 0 — command wiring [FIELD 2026-12-29 + DOC kling-4-0-manual L116/L47/§6.9, hard rule, zero-cost check]**: multi-character identity anchoring exists ONLY in `omni_ref_video` (全能参考; image_1..N bound as 图片1..N in the prompt) and Elements. `image_to_video` is a **single-subject first-frame animation** command: `first_image` becomes the literal pixel-exact frame 0 of the video (a character portrait passed there = a frozen portrait as your opening shot), and `keyframe_1..10` are **temporal** frames the video passes through (manual §6.9: 「关键帧用于定义时间线上的画面节点」; L47: 「关键帧独立入口不支持另传参考素材」) — they are NOT identity references and anchor nothing. This is not just our field finding — the manual states it outright (L116): 「如果除了关键帧，还需要输入动作参考视频、主体或音色，应使用 /omni-video/kling-4.0 接口……**不能向专用图生接口直接添加这些参考类型**」.
-Field hit: the 29s/720p demo (290 灵感值) wired the VP portrait into `first_image` + the other four portraits into `keyframe_1..4` → portrait-frozen opening + four unanchored faces drifting. Pre-submission check: read the CLI log's `提交 inputs` line — a multi-character run must list the portraits under a reference-images argument (omni_ref_video), never under `first_image`/`keyframe_*`.
+Field hit: the 29s/720p demo (290 灵感值) wired one character's portrait into `first_image` + the remaining portraits into `keyframe_1..4` → portrait-frozen opening + multiple unanchored faces drifting. Pre-submission check: read the CLI log's `提交 inputs` line — a multi-character run must list the portraits under a reference-images argument (omni_ref_video), never under `first_image`/`keyframe_*`.
 
 **The 4.0 fix — three identity layers, enabled by availability（三层按可用性启用：CLI-only 项目第 3 层不可用——Elements 需 Open-Platform API key；有 key 的项目三层全开）**:
-1. **Reference images** (image_1..image_5 = one frontal定妆照 per character), bound in prompt per person: `图片1=VP：金色长卷发、方框眼镜、锁子甲红披风。保持图片1相同的面容、发型与服装。` — one binding sentence per character, repeated per act.
-2. **Per-beat identity anchors**: at every timestamped beat, name the speaker + re-anchor: `17–24秒：图片4（生产总监，保持相同面容发型服装）起立汇报…`
+1. **Reference images** (image_1..image_5 = one frontal定妆照 per character), bound in prompt per person: `图片1=角色A：深蓝工装、红色安全帽。保持图片1相同的面容、发型与服装。`（外貌文案要么不写，写了就必须和定妆照逐项一致 [FIELD 12-30 — 项目剧本实测（剧本 :109）：实测证明的是「文案与定妆照不一致时带偏参考图锚定」，未证明「写了外貌文案就一定有害」；与 §5.1 rule 2「文字管颜色动作」按此口径调和]；prompt 文案不写可识别真实人物或项目的细节） — one binding sentence per character, repeated per act.
+2. **Per-beat identity anchors**: at every timestamped beat, name the speaker + re-anchor: `17–24秒：图片4（角色B，保持相同面容发型服装）起立汇报…`
 3. **(Optional, strongest [UNVERIFIED — 层级排序未实测]) Elements**: register each character once via the Open-Platform API (`/v1/general/advanced-custom-elements`, image_refer: frontal + 1–3 different-angle refs), then bind `<<<id>>>` + `elements` param. Requires an API key [DOC — 已按人工整理版核对，原始抓取件待复核]. Skip for CLI-only projects; reference images already carry most of the benefit [UNVERIFIED — comparative anchoring strength never measured].
 
 **Camera doctrine [FIELD on 4.5]**: keep ALL characters continuously in frame (pixel evidence stays alive); side-of-table 90° base camera; nobody turns their back to camera, exits frame, or is occluded >1s; keep head turns <45°; stagger simultaneous actions (identical simultaneous actions spawn duplicate people [DOC case + FIELD]). Speaker shots = medium, not extreme close-up (480p/720p small faces turn waxy) [EXT — third-party community write-up (dev.to), not official]. Wide shots are allowed — drift visibility in wide shots is low [FIELD on 4.5; UNVERIFIED on 4.0 — 宽景漂移不明显系 4.5 实测体感，4.0 上未验证]; do not sacrifice camera language to hide faces (that was a rejected blunt-instrument idea).
@@ -135,18 +135,19 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 
 1. **Project setup**: region check (`kling who_am_i` — klingai.com vs kling.ai never mix); budget cap; user approval. The **price probe does NOT run here** — it executes at Step 6 entry, after Gate B, once refs and the shot plan are final (§1 iron rule).
 2. **Script**: co-developed with user; compile literary script + prop/costume timeline + dialogue-action order table (templates vendored in-repo, §6). Speech budget: native dialogue ≈4.4 chars/s Chinese [FIELD on 4.5]; 4.0 语速未实测，v1.0 门 10s 步顺带测量原生对白的实际时长并回填。If it doesn't fit, shorten the line. **Gate A: user reviews line by line.**
-3. **Art bible & references**: one frontal定妆照 per character — **正面必配，侧面可选升级（2 张/人；5 人即满 10 张参考图上限）**（frontal-only carried identity fine [FIELD on 4.5; UNVERIFIED on 4.0]; the side-view upgrade is [EXT] community practice, §5.1 rule 1）;
+3. **Art bible & references**: one frontal定妆照 per character — **正面必配，侧面可选升级（2 张/人；5 人即满 10 张参考图上限）**（frontal-only carried identity fine [FIELD on 4.5; UNVERIFIED on 4.0]; the side-view upgrade is [EXT] community practice, §5.1 rule 1）；**道具持法条款 [FIELD 项目剧本实测 v7.9/v7.9.5]**：盾类道具不写持法必然拿反、锤类不写哪只手拿必然消失——道具持法/左右手逐项写进 prompt（详见 §5.1 持法条款）；
    - **参考图规格（Reference image spec）[EXT 社区实践 + 推断；4.0 未实测——v1.0 门后按实测回填]**：每张参考图在 Gate B 前逐项自检，不合格的重新拍摄或重新生成，不要带病上传：
-     1. **一图一主体**：画面里只有这一个锚定对象，背景中不能有其他人脸或其他产品（与 §5.1 rule 1「禁用合影」同源）；
+     1. **一图一主体**：画面里只有这一个锚定对象，背景中不能有其他人脸或其他产品（与 §5.1 rule 1「禁用合影」同源）。**明确例外：分段续接尾帧参考图可含多人与场景**——它只锚场景/座次/光线/人物位置、不作为身份依据（身份仍由各人定妆照锚定，绑定句须写身份锚），见 Step 12 尾帧参考图锚法；
      2. **背景**：纯色或简洁的中性背景，不要有和成片场景冲突的环境元素（场景型锚定素材除外）；
      3. **布光**：均匀柔光，面部或主体没有强阴影、强逆光或色光污染；
      4. **无遮挡**：人脸不戴墨镜、口罩，头发不遮眼，没有手部遮挡（角色正典明确要求的配饰除外）；产品要把 logo 或标识面朝向镜头；
      5. **主体占比**：人脸（或产品主体）占画面高度 ≥1/3（暂定值）；
      6. **清晰度**：对焦清晰，没有运动模糊和压缩块；图片尺寸和格式按 CLI/API 的官方限制执行，**以官方快照为准，不在本条另写数字**；
      7. **服装和状态与成片一致**：参考图里的服装、发型、妆容、产品包装状态，必须和成片开场状态一致；成片中途发生变化的，按 prop-timeline 状态变体处理，**不靠参考图兜底**；
-     8. **同片风格一致**：同一部片的全部参考图，色温、光质和画风（写实/风格化）保持一致，不要写实照和插画混用（推断：风格不统一容易导致角色之间画风不一致）。
+     8. **同片风格一致**：同一部片的全部参考图，色温、光质和画风（写实/风格化）保持一致，不要写实照和插画混用（推断：风格不统一容易导致角色之间画风不一致）；
+     9. **预裁比例**：参考图预先裁成与成片相同的画幅比例（本项目实测 16:9 参考图 [FIELD v7.9.5]）。
 
-     Gate B 审参考图时，按上面 8 项逐条打勾，结果写进 Gate B 记录。**本规格只作为准备素材时的检查清单，不改变 v1.0 验收门的评分标准**（v1.0 门的参数与预算已冻结：720p 主跑、1,490 不变）。
+     Gate B 审参考图时，按上面 9 项逐条打勾，结果写进 Gate B 记录。**本规格只作为准备素材时的检查清单，不改变 v1.0 验收门的评分标准**（v1.0 门的参数与预算已冻结：720p 主跑、1,490 不变）。
 
      write the per-character identity binding block; seating/spatial map (who faces whom across the table — enables side-profile two-shots; 按 §4 类型适配表——单人/空镜/产品等类型免或改产品位图); world-constant block (room, lighting, palette).
 4. **Storyboard**: timestamped beats in the official seven-section format (see §5); each beat = one primary action + one identity anchor + camera start/settle.
@@ -163,8 +164,8 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 
      规则：状态变化（湿了、破损、换装、受伤）永不重置，与 prop-timeline 状态变体表保持同一口径；景别衔接避免同景别、同角度的硬切（容易出现跳切感）[EXT 剪辑通识]。模板见 §6 `templates/segment-handoff-template.md`（EN + zh）。
 
-   **CLI 路径的分段边界 = 硬切**：分镜阶段就把每个切点定在分段边界上（CLI omni_ref_video 无首/尾帧槽位，段间无法抽帧接力——见 Step 12；尾帧抽帧接力仅适用 API 路径）。Tools: 本仓 `tools/storyboard_svg.py`（vendored from kling45-workflow @ 25e3086）。
-5. **Inputs & frames**: reference images uploaded via CLI auto-upload; first frame optional (omit it in Omni-Ref mode unless you need a pinned opening composition — omitting avoids aspect-ratio inheritance accidents [FIELD on 4.5: a 1:1 first-frame board silently forced 640×640 output; the source is the first frame, not the per-character reference images]); tail frame: recommend pinning an end-state anchor for the 30s single-take case (drift-reduction benefit [UNVERIFIED]). **Tail-frame wiring [MEAS 12-29 + DOC omni-api]**: CLI omni_ref_video has NO first/tail-frame slot — multi-character + tail frame can only go through the API omni endpoint (contents: last_frame + all refer_image; image-type ordering first_frame first / last_frame last [DOC omni-api L136]); mixing semantics [UNVERIFIED — probe before relying]. **Gate B: user reviews refs/frames.**
+   **CLI 路径的分段边界 = 硬切**：分镜阶段就把每个切点定在分段边界上（CLI omni_ref_video 无专用首/尾帧槽位——CLI 参数面没有 first_frame / tail-frame 槽位，见 Step 12；v0.15.0 起另有可选「尾帧参考图锚法」：上一镜末帧走参考图槽作附加参考图传入，与硬切基线并存不矛盾，见 Step 12，[UNVERIFIED on 4.0 — 待 3s 探针回填]；专用首/尾帧槽位的抽帧接力仅适用 API 路径）。Tools: 本仓 `tools/storyboard_svg.py`（vendored from kling45-workflow @ 25e3086）。
+5. **Inputs & frames**: reference images uploaded via CLI auto-upload; first frame optional (omit it in Omni-Ref mode unless you need a pinned opening composition — omitting avoids aspect-ratio inheritance accidents [FIELD on 4.5: a 1:1 first-frame board silently forced 640×640 output; the source is the first frame, not the per-character reference images]); tail frame: recommend pinning an end-state anchor for the 30s single-take case (drift-reduction benefit [UNVERIFIED]). **Tail-frame wiring [MEAS 12-29 + DOC omni-api]**: CLI omni_ref_video exposes no dedicated first/tail-frame **parameters** — CLI-side chaining works via the v0.15.0 尾帧参考图锚法 (previous shot's tail frame as an extra reference image, Step 12 [UNVERIFIED on 4.0]); dedicated first/last_frame slots co-passed with refer_image exist only on the API omni endpoint (contents: last_frame + all refer_image; image-type ordering first_frame first / last_frame last [DOC omni-api L136]); mixing semantics [UNVERIFIED — probe before relying]. **Gate B: user reviews refs/frames.**
 6. **Generation** — **price probe first** (this is where §1's iron rule executes): shortest task (3s) on the exact model/resolution/ref-count, read `creditsConsumed`, compute the full budget, then submit. Explicit `--resolution 720p --duration N --aspect_ratio <按交付规格>`——按交付规格显式传画幅（竖屏 9:16/信息流均合法，never rely on defaults);
    - **分辨率决策（Resolution rule）[推断 + EXT dev.to 社区观察「720p 小脸易蜡化」；4.0 未实测]**：默认 720p（预算口径）。满足以下任一条件时，**向用户报价并建议改用 1080p**（4.0 的 1080p 单价是 720p 的 1.5 倍，见 §1），由用户决定：
      1. 有对白的人物镜头，人脸高度 < 画面高度 1/6（暂定值）；
@@ -200,7 +201,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
 9. *(槽位保留防重编号——内容已挪 Step 6b，见 `docs/release.md` 版本规则：重编号步骤 → 次版本号 +0.1)* Copyright settlement 现于每次生成后立即执行（Step 6b），Path A/B 修复输出同样覆盖。
 10. **Sound**: native dialogue first (lip-sync included); voice_ids via Open-Platform API for fixed per-character voices [DOC] (CLI-only projects: voice description text + accept native rendering; TTS re-record per disliked line via MiniMax as fallback). Audio drift three tiers: ≤0.5s pass / 0.5–1.2s soft-fix (tempo **≤1.15×**, 暂定值 [推断：对白加速超过约 1.15 倍容易被听出；4.5 上曾用过 1.30×，属于能用但已经可闻的上限] → tail freeze → shorten line) / >1.2s back to storyboard. **无对白分支（v0.11.0，按 §4 类型适配表）**：空镜/产品片等无台词内容跳过 voice table（不启用对白/音色面），改在 prompt 内做**环境声声明**（ambient sound：环境底 + 分段音效 + 无音乐声明，参照 §5 官方扩展段 AUDIO）；音画三档仅适用于含对白内容。
 11. **Post**: titles/subtitles overlaid in post (本仓 `tools/title_overlay.py`、`tools/assemble_final.py`——vendored from kling45-workflow @ 25e3086); 4.0 can also render proper on-screen text [DOC case 8] — prefer post overlay for control, reserve in-generation text for diegetic signs (see the GUARD LINE "no text" priority note in §5). **配乐与音乐授权确认落本步**——背景音乐一律后期（§4 类型适配表），后期落配乐时同步确认音乐素材授权。
-12. **Assembly**: chain segments ≤30s (4.0 limit). **CLI 路径：分段边界 = 硬切**——CLI omni_ref_video 无尾帧槽位（无可抽的尾帧）也无首帧槽位（无可钉的接力首帧），段间连续性靠分镜设计（Step 4 已把切点定在分段边界），不靠抽帧接力；每段重新绑定 image_1..N。**尾帧抽帧接力仅适用 API 路径**：API 侧 first_frame = 上一段末帧 + ALL refer_image 重新附上（identity references never carry over by themselves）。API 路径接力工具：本仓 `tools/segment_chain.py`（vendored from kling45-workflow @ 25e3086，已按本节口径改写而非照抄——CLI 路径不适用，仅 API 接力）。Concat 前归一化几何（1px mismatch breaks concat）；Flash chaining [UNVERIFIED]. Walking image_to_video for a continuation drops every identity reference (Rule 0). Final QC; **Gate C: final review**.
+12. **Assembly**: chain segments ≤30s (4.0 limit). **CLI 路径：分段边界 = 硬切**——CLI omni_ref_video 无专用首/尾帧槽位（CLI 参数面没有 first_frame / tail-frame 槽位），段间连续性默认靠分镜设计（Step 4 已把切点定在分段边界）；每段重新绑定 image_1..N。**尾帧抽帧接力仅适用 API 路径**：API 侧 first_frame = 上一段末帧 + ALL refer_image 重新附上（identity references never carry over by themselves）。API 路径接力工具：本仓 `tools/segment_chain.py`（vendored from kling45-workflow @ 25e3086，已按本节口径改写而非照抄——CLI 路径不适用，仅 API 接力）。**CLI 尾帧参考图锚法（v0.15.0 新增，可选，与硬切基线并列；默认仍按分镜硬切）**[UNVERIFIED on 4.0 — 待 3s 探针回填]：CLI 无尾帧槽位，但可把上一镜出片末帧截图当作**附加参考图**传入 omni_ref_video——先从末尾 0.5s 抽候选帧挑最清晰一帧（规避运动模糊/眨眼/转身，对齐参考图规格第 6 条清晰度）：`ffmpeg -y -sseof -0.5 -i prev.mp4 -vf fps=10 tail-cand-%02d.png`（末尾 0.5s 约 5 帧 @10fps），逐帧查看后取最清晰一帧命名为 `tail.png`；确认真末帧本身清晰时可跳过候选直接用单帧命令 `ffmpeg -y -sseof -0.05 -i prev.mp4 -frames:v 1 -update 1 tail.png`（`-sseof -0.05` 实测取到真末帧、`-0.1` 停在末帧前 1–2 帧；`-y -update 1` 免覆盖询问与 image2 pattern 告警 [MEAS]）。截好的尾帧必须检查平台角标/水印——带角标/水印的尾帧会把角标当画面素材传下去（kling45 遗留「尾帧带角标」同源问题），换候选帧或裁切处理；分镜阶段就要求需接力的镜头以静止姿态收尾（降低候选帧整体模糊的概率） → 尾帧占 image_N（N=本镜总图数，排最后一枚 `--image`），槽位预算 N 人定妆照 + 场景图 + 1 尾帧 ≤ 10（image_1..image_10 [MEAS]）；槽位不足时先撤侧面图（侧面为可选升级，正面定妆照永不撤）[UNVERIFIED—待探针验证]；提示词绑定句模板：`图片N=上一镜末帧画面：本镜的场景、座次、光线与人物位置从图片N的画面直接开始；人物面容、发型、服装以图片1..k 为准，图片N 只提供场景、座次、光线和位置，不作为身份依据`（对齐 §5.1 rule 5「素材重叠指定哪张说了算」——多人尾帧与参考图规格第 1 条「一图一主体」的冲突由此句豁解，该条已把尾帧锚列为明确例外）。挂载清单与完整模板见 §6 `templates/segment-handoff-template.md`（v0.15.0 扩展段，EN + zh）。边界（Rule 0，原文原样适用）：尾帧走**参考图槽**=合规；走 first_image/keyframe=违规。锚定强度=参考图级别，弱于 4.5 像素级 first_frame。**先探针后铺量**：两段各 3s 的 A→B 探针（A 生成 → 截尾帧 → B 带尾帧参考图生成，预算两段各 3s ≈ 60 灵感值（2×3s×10 灵感值/s，与 §1 单价对账），以实际 creditsConsumed 为准），核 B 段开场与 A 段末帧的场景/座次/光线/人物位置一致性；**探针必须用正式片的真实人数**（单双人探针测不出多人尾帧的身份混合风险），且 B 段验收除位置核对外**逐人对照定妆照评身份**——人脸混合与身份累积漂移才是锚法主风险；探针不过或项目不采用锚法 → 回退硬切基线（分镜交接表照旧）。Concat 前归一化几何（1px mismatch breaks concat）；Flash chaining [UNVERIFIED]. Walking image_to_video for a continuation drops every identity reference (Rule 0). Final QC; **Gate C: final review**.
 
 ### Canonical commands (omni_ref_video CLI [MEAS 12-29] + API omni contents [DOC omni-api])
 
@@ -212,7 +213,7 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
       --prompt "<七段式提示词：人物用 图片1..图片N 绑定身份>" \
       --duration 10 --resolution 720p --aspect_ratio "<按交付规格>" --hdr none \
       --imageCount 1 --prefer_multi_shots true --enable_audio true --keepOriginalSound false \
-      --image ./vp.png --image ./dev1.png --image ./dev2.png --image ./qa.png --image ./hr.png
+      --image ./char1.png --image ./char2.png --image ./char3.png --image ./char4.png --image ./char5.png
     # 槽位（CLI 实时声明 2026-12-29）：--image 按序填 image_1..image_10；--video=video_1..5；--audio=audio_1..3。
     # imageCount = 每次请求产出的视频条数（可选值 1–4，默认 1），不是定妆照张数；生成参数名以 --help 实时声明为准。
     # prefer_multi_shots：模板默认 true——通用多镜片保持 true；30s 单镜头漂移验收跑法用 false（见 §4 gate 测试剧本）。
@@ -224,12 +225,12 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
       --elements '[{"id":"…","bindName":"…","type":"image"}]' \
       --duration 10 --resolution 720p --aspect_ratio "<按交付规格>" --hdr none \
       --imageCount 1 --prefer_multi_shots true --enable_audio true --keepOriginalSound false \
-      --image ./vp.png --image ./dev1.png --image ./dev2.png --image ./qa.png --image ./hr.png
+      --image ./char1.png --image ./char2.png --image ./char3.png --image ./char4.png --image ./char5.png
 
 **Pre-submission inputs-log check (Rule 0, zero-cost)** — the `提交 inputs` line must list every portrait under `image_N`:
 
-- ✅ 正确形态（**格式为推断样例，待首跑后以真实日志替换**）：`提交 inputs: image_1=vp.png, image_2=dev1.png, image_3=dev2.png, image_4=qa.png, image_5=hr.png`
-- ❌ 事故形态（2026-12-29，290 灵感值）：`提交 inputs: first_image=vp.png, keyframe_1=dev1.png, …`
+- ✅ 正确形态（**格式为推断样例，待首跑后以真实日志替换**）：`提交 inputs: image_1=char1.png, image_2=char2.png, image_3=char3.png, image_4=char4.png, image_5=char5.png`
+- ❌ 事故形态（2026-12-29，290 灵感值）：`提交 inputs: first_image=char1.png, keyframe_1=char2.png, …`
 
 **API omni — `POST /omni-video/kling-4.0` contents sample** ([DOC kling-4-0-omni-api L37/L113/L136]; 图片 ≤10，图+视频+主体+音色 ≤15)：
 
@@ -244,9 +245,9 @@ Gates: **A** script review (Step 2) → **B** reference/first-frame review (Step
     {
       "model_name": "kling-video-v4_0",
       "contents": [
-        {"type": "prompt", "text": "… @image_1（VP）保持相同面容发型服装 … 台词处用 @voice_1 指明说话人"},
-        {"type": "refer_image", "id": "image_1", "url": "https://…/vp.png"},
-        {"type": "refer_image", "id": "image_2", "url": "https://…/dev1.png"},
+        {"type": "prompt", "text": "… @image_1（角色A）保持相同面容发型服装 … 台词处用 @voice_1 指明说话人"},
+        {"type": "refer_image", "id": "image_1", "url": "https://…/char1.png"},
+        {"type": "refer_image", "id": "image_2", "url": "https://…/char2.png"},
         {"type": "last_frame", "id": "last_1", "url": "https://…/end_state.png"},
         {"type": "voice", "voice_id": "<音色定制接口返回或系统预置>", "id": "voice_1"}
       ],
@@ -350,6 +351,8 @@ Cross-model comparison of practitioner playbooks (Molyin / fal.ai / lumalabs / t
 4. **Repeat each character's anchor sentence at every shot cut** — converges with our per-beat identity re-anchors (§5 +IDENTITY RE-ANCHORS).
 5. **State which asset wins on overlap** ("当两个素材有重叠——产品图和场景图里都有同一张桌子——指定哪一张说了算").
 
+**Prop-holding clause [FIELD — 项目剧本实测（剧本 §四/§六），v7.9 / v7.9.5]**：道具持法与左右手必须写进文字锚——盾类不写持法必然拿反（v7.9 实测）、锤类不写哪只手拿则道具消失；与 rule 2「文字管颜色动作」同向（可写细节写明确），外貌文案的精确化口径见 §2 的 [FIELD 12-30]。
+
 **Prompt-order and phrasing rules [EXT + DOC]**:
 6. **[EXT 第三方社区写法，非官方格式]** Community section order: `SUBJECT → ENVIRONMENT → ACTION → CAMERA → VISUAL DETAILS → AUDIO`; one primary idea per shot; **one camera move per shot**; name the shot size. ⚠️ 官方结构与此不同，勿把上面 6 段命名当官方规定：官方 §8.1 是一句话写法（主体/场景/动作/情绪 + 镜头/时序/声音/保留条件，manual L1026）；§8.2 是四段结构（【素材职责】【整体设定】【分段事件】【声音】，manual L1028–1052，§8.2 全文至 §8.3 前）。
 7. **Describe evidence, not adjectives** — replace 电影感/高级感/cinematic with concrete lighting/material/composition; the official manual's FAQ (manual L1163–1165「生成结果与预期不符时如何调整」) checks this second: first verify each asset declares its duty, then replace abstract words like 高级感/电影感 with concrete descriptions.
@@ -365,7 +368,7 @@ Cross-model comparison of practitioner playbooks (Molyin / fal.ai / lumalabs / t
 - `templates/prop-timeline-template.md` — prop/costume state table, compiled before storyboarding (EN + zh).
 - `templates/dialogue-action-template.md` — dialogue-action order table (EN + zh).
 - `templates/world-bible-template.md` — world bible (EN + zh); **kling40 extension**: a dedicated "subject anchoring for non-character subjects" section (products / scenes / non-human characters), template-ized from the §4 type adaptation table.
-- `templates/segment-handoff-template.md` — segment handoff table for CLI-path hard-cut boundaries (EN + zh); **kling40 extension**: v0.14.0, filled per segment boundary at storyboarding (Step 4), checked line-by-line at Gate A.
+- `templates/segment-handoff-template.md` — segment handoff table for CLI-path hard-cut boundaries (EN + zh); **kling40 extension**: v0.14.0, filled per segment boundary at storyboarding (Step 4), checked line-by-line at Gate A. **v0.15.0 extension**: optional CLI tail-frame reference anchor — binding-sentence template + mount checklist appended to both EN and zh templates [UNVERIFIED on 4.0 — pending 3s probe].
 - Identity binding block (new, 4.0-specific): one line per character, kept verbatim across every generation of the project.
 
 ## 7. Tools
